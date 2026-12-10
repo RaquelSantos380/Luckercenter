@@ -190,7 +190,7 @@ function openEditor(pet=null, initialFile=null){
   const selected=file.files?.[0];if(!selected)return;selectedFile=selected;
   if(!selected.type.startsWith("image/")){hint.textContent="Escolha um arquivo de imagem.";file.value="";return;}
   const reader=new FileReader();
-  reader.onload=()=>{preview.src=reader.result;preview.hidden=false;cropButton.disabled=false;hint.textContent="Foto carregada. Toque em Cortar foto para ajustar."};
+  reader.onload=()=>{preview.src=reader.result;preview.hidden=false;cropButton.disabled=false;details.hidden=false;hint.textContent="Foto carregada! Você já pode salvar ou, se quiser, cortar a imagem."};
   reader.readAsDataURL(selected);
  });
  cropButton.addEventListener("click",()=>{
@@ -206,7 +206,7 @@ function openEditor(pet=null, initialFile=null){
   cropperInstance=new window.Cropper(cropImage,{viewMode:1,dragMode:"move",aspectRatio:1,autoCropArea:.9,responsive:true,background:false});
   okCrop.addEventListener("click",()=>{okCrop.disabled=true;cropperInstance.getCroppedCanvas({width:700,height:700,imageSmoothingQuality:"high"}).toBlob(blob=>{if(!blob){hint.textContent="Não foi possível cortar a foto.";okCrop.disabled=false;return;}croppedBlob=blob;preview.src=URL.createObjectURL(blob);hint.textContent="Corte confirmado! Agora preencha os dados do pet.";details.hidden=false;clean();},"image/jpeg",.9);});
  });
- if(initialFile){const reader=new FileReader();reader.onload=()=>{preview.src=reader.result;preview.hidden=false;cropButton.disabled=false;hint.textContent="Foto selecionada! Toque em Cortar foto para continuar.";};reader.readAsDataURL(initialFile);}
+ if(initialFile){const reader=new FileReader();reader.onload=()=>{preview.src=reader.result;preview.hidden=false;cropButton.disabled=false;hint.textContent="Foto selecionada! Você já pode salvar ou, se quiser, cortar a imagem.";details.hidden=false;};reader.readAsDataURL(initialFile);}
  const actions=node("div","editor-actions"),cancel=node("button","button-secondary","Cancelar"),save=node("button","","Salvar rascunho");
  cancel.type="button";save.type="submit";cancel.addEventListener("click",closeEditor);actions.append(cancel,save);editor.append(details,hint,actions);
  editor.addEventListener("submit",async e=>{
@@ -219,7 +219,7 @@ function openEditor(pet=null, initialFile=null){
   try{
    let image_path=pet?.image_path||null,image_url=pet?.image_url||null;
    if(selectedFile){
-    if(!pet&&!croppedBlob)throw new Error("Selecione e recorte a foto antes de continuar.");
+    if(!pet&&!selectedFile)throw new Error("Selecione uma foto para continuar.");
     const f=croppedBlob?new File([croppedBlob],"pet-cortado.jpg",{type:"image/jpeg"}):selectedFile;if(!f.type.startsWith("image/"))throw new Error("Selecione um arquivo de imagem.");
     const ext=(f.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
     image_path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
