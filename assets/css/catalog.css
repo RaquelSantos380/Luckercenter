@@ -569,3 +569,45 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
  opacity:.82;
  text-shadow:0 0 26px rgba(245,205,190,.22);
 }
+
+
+/* Cabeçalho leve: sem bloco colorido, com título em degradê */
+.intro{
+ min-height:0;
+ padding:clamp(24px,4vw,38px) 0 22px;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
+ overflow:visible;
+}
+.intro:before,.intro:after{display:none}
+.intro-copy-wrap{max-width:100%}
+.intro h1{
+ max-width:none;
+ margin:0;
+ color:#54202f;
+ font-size:clamp(2rem,4.2vw,2.7rem);
+ line-height:1.12;
+ letter-spacing:-.045em;
+ text-shadow:none;
+}
+.intro h1 span{
+ background:linear-gradient(105deg,#76263a 0%,#b24a50 52%,#8c394b 100%);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
+}
+.intro-subtitle{
+ display:block;
+ margin:9px 0 0;
+ color:#88777a;
+ font-size:.9rem;
+ line-height:1.5;
+}
+.intro-art{display:none!important}
+@media(max-width:600px){
+ .intro{padding:22px 0 18px}
+ .intro h1{font-size:2rem}
+ .intro-subtitle{font-size:.82rem}
+}
