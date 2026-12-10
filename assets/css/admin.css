@@ -135,3 +135,7 @@
 
 /* Luckercenter: base neutra; vinho reservado a ações e destaques */
 :root{--page:#f0ede3;--surface:#fffdf8;--ink:#3d3030;--muted:#817675;--line:#ded8ca;--green:#7b2633;--dark:#571923;--soft:#f3e9e5}
+
+
+/* Marca Luckercenter: Center em vinho */
+.brand-accent{color:#7b2633!important}
