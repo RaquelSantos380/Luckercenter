@@ -235,7 +235,7 @@ function openCart() {
       });
       if (error) throw error;
       const created = Array.isArray(data) ? data[0] : data;
-      if (!created?.id) throw new Error("O pedido foi criado, mas não recebemos seu número. Entre em contato com a vendedora antes de tentar novamente.");
+      if (!created?.id) throw new Error("O pedido foi criado, mas não recebemos seu número. Entre em contato com a vendedor antes de tentar novamente.");
       const orderCode = created.order_code || created.id;
       try { const cache=JSON.parse(localStorage.getItem("raky_pet_image_cache")||"{}"); for(const pet of cart)if(pet.id&&pet.image_url)cache[pet.id]=pet.image_url; localStorage.setItem("raky_pet_image_cache",JSON.stringify(cache)); } catch {}
       rememberPendingOrder(created.id);
@@ -426,7 +426,7 @@ function openPetPurchase(pet){
  try{const {data,error}=await supabase.rpc("create_public_order",{p_pet_id:pet.id,p_customer_name:customer.value.trim(),p_customer_email:signedInUser?.email||"",p_roblox_nick:savedNick||nick.value.trim(),p_customer_message:msg.value.trim()});if(error)throw error;const order=Array.isArray(data)?data[0]:data;
 
  notice.textContent="Pedido "+(order.order_code||"recebido")+" registrado! Aguarde nosso contato. O Pix será conferido manualmente antes da entrega.";form.reset();send.textContent="Pedido enviado";
- }catch(err){console.error("Falha ao criar pedido individual:",err);notice.textContent=/não está mais disponível|estoque/i.test(err.message||"")?"Esse pet acabou de esgotar. Atualize o catálogo para ver a disponibilidade. 💚":"Não foi possível concluir seu pedido agora. Tente novamente ou fale com a vendedora pelo chat. 💚";send.disabled=false;send.textContent="Tentar novamente";}});
+ }catch(err){console.error("Falha ao criar pedido individual:",err);notice.textContent=/não está mais disponível|estoque/i.test(err.message||"")?"Esse pet acabou de esgotar. Atualize o catálogo para ver a disponibilidade. 💚":"Não foi possível concluir seu pedido agora. Tente novamente ou fale com a vendedor pelo chat. 💚";send.disabled=false;send.textContent="Tentar novamente";}});
  panel.append(close,title,price,intro,friendLink,pix,copy,wa,form,notice);overlay.append(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.append(overlay);
 }
 
@@ -530,7 +530,7 @@ ordersShortcut.addEventListener("click",()=>{
   if(!accountArea.hidden){
     accountArea.scrollIntoView({behavior:"smooth",block:"start"});
     if(signedInUser)loadCustomerOrders();
-    else customerOrders.replaceChildren(orderNode("p","account-empty","Entre com Google para acompanhar sua encomenda, ver os status e conversar com a vendedora."));
+    else customerOrders.replaceChildren(orderNode("p","account-empty","Entre com Google para acompanhar sua encomenda, ver os status e conversar com a vendedor."));
   }
 });
 header.append(ordersShortcut);
@@ -566,7 +566,7 @@ function renderOrderConversation(order, messages){
  const wrap=orderNode("div","order-chat-wrap");
  const toggle=orderNode("button","order-chat-toggle","💬");toggle.type="button";toggle.setAttribute("aria-label","Abrir conversa do pedido");toggle.title="Conversar sobre este pedido";
  const lastMessage=(messages||[]).at(-1);
- const hint=orderNode("span","order-chat-hint",lastMessage?.sender_role==="seller"?"☝🏻 A vendedora te enviou uma mensagem. Toque no balão para ler.":lastMessage?.sender_role==="customer"?"Mensagem enviada. Aguardando resposta da vendedora.":"👈🏻 Precisa falar comigo? Toque no balão para conversar.");
+ const hint=orderNode("span","order-chat-hint",lastMessage?.sender_role==="seller"?"☝🏻 A vendedor te enviou uma mensagem. Toque no balão para ler.":lastMessage?.sender_role==="customer"?"Mensagem enviada. Aguardando resposta da vendedor.":"👈🏻 Precisa falar comigo? Toque no balão para conversar.");
  const panel=orderNode("section","order-conversation");panel.hidden=openCustomerChatOrderId!==order.id;
  const list=orderNode("div","order-message-list");
  for(const item of messages||[]){const bubble=orderNode("article","order-message "+(item.sender_role==="seller"?"from-seller":"from-customer"));bubble.append(orderNode("span","order-message-author",item.sender_role==="seller"?"Luckercenter":"Você"),orderNode("p","",item.message));if(item.delivery_start&&item.delivery_end)bubble.append(orderNode("small","order-message-window","🕒 "+new Date(item.delivery_start).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" – "+new Date(item.delivery_end).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})));bubble.append(orderNode("time","order-message-date",new Date(item.created_at).toLocaleString("pt-BR")));list.append(bubble);}
@@ -668,14 +668,14 @@ async function loadCustomerOrders(){
    const sellerFinder=orderNode("section","customer-seller-finder");
    const sellerFinderCopy=orderNode("div","customer-seller-finder-copy");
    sellerFinderCopy.append(
-    orderNode("span","customer-seller-finder-label","Para encontrar a vendedora no Adopt Me"),
-    orderNode("strong","customer-seller-finder-nick","RaqueSantos380_2")
+    orderNode("span","customer-seller-finder-label","Para encontrar a vendedor no Adopt Me"),
+    orderNode("strong","customer-seller-finder-nick","Luckerlulu")
    );
    const copySellerNick=orderNode("button","customer-seller-finder-copy-button","Copiar nick");
    copySellerNick.type="button";
    copySellerNick.addEventListener("click",async()=>{
     try{
-     await navigator.clipboard.writeText("RaqueSantos380_2");
+     await navigator.clipboard.writeText("Luckerlulu");
      copySellerNick.textContent="Copiado! ✓";
      window.setTimeout(()=>{copySellerNick.textContent="Copiar nick";},1800);
     }catch{
