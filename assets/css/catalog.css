@@ -519,3 +519,13 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
  .intro-subtitle{margin-top:6px;font-size:.76rem}
  .intro:after{font-size:3.2rem;right:5%;top:12%}
 }
+
+
+/* Banner maior novamente e bordas dos cards de pets em vinho */
+.intro{min-height:190px;padding:clamp(28px,5vw,42px) 32px}
+.intro-subtitle{display:none!important}
+.pet-card{border:1.5px solid #7b2633}
+.pet-card:hover{border-color:#571923}
+@media(max-width:600px){
+ .intro{min-height:155px;padding:25px 20px}
+}
