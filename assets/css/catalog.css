@@ -626,3 +626,8 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
 @media(max-width:600px){
  .site-header .brand-mark{width:36px!important;height:36px!important;flex-basis:36px!important;border-radius:12px!important}
 }
+
+
+/* Rodapé: manter "Luckercenter" inteiro na mesma linha */
+.site-footer>strong{white-space:nowrap!important;display:inline-block!important}
+.site-footer>strong .brand-accent{display:inline!important;white-space:nowrap!important}
