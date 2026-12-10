@@ -1,6 +1,5 @@
 import { supabase, isSupabaseConfigured } from "./supabaseClient.js";
-import { EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_ORDER_TEMPLATE_ID } from "./config.js";
-const PIX_KEY=""; const WHATSAPP="5512988518977";
+const PIX_KEY="12988518977"; const WHATSAPP="5512988518977";
 
 const grid = document.querySelector("#pet-grid");
 const count = document.querySelector("#results-count");
@@ -240,35 +239,6 @@ function openCart() {
       const orderCode = created.order_code || created.id;
       try { const cache=JSON.parse(localStorage.getItem("raky_pet_image_cache")||"{}"); for(const pet of cart)if(pet.id&&pet.image_url)cache[pet.id]=pet.image_url; localStorage.setItem("raky_pet_image_cache",JSON.stringify(cache)); } catch {}
       rememberPendingOrder(created.id);
-      const orderDate = new Date().toLocaleString("pt-BR");
-      const itemLines = cart.map(pet => {
-        const quantity = Number(pet.cartQuantity || 1);
-        return pet.name + (displayVariation(pet.variation) ? " " + displayVariation(pet.variation) : "") + " × " + quantity +
-          " — " + money(Number(pet.price) * quantity);
-      });
-      const emailItems = itemLines.join("\n");
-      try {
-        if (!window.emailjs) throw new Error("EmailJS não está carregado.");
-        await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_ORDER_TEMPLATE_ID, {
-          to_email: "luckerlululu@gmail.com",
-          order_code: orderCode,
-          order_id: created.id,
-          customer_name: customerName,
-          customer_email: signedInUser?.email || "",
-          roblox_nick: customerNick,
-          order_items: emailItems,
-          pet_name: cart.map(pet => pet.name).join(", "),
-          pet_variation: cart.map(pet => displayVariation(pet.variation)).filter(Boolean).join(", "),
-          pet_price: money(total),
-          order_total: money(total),
-          order_date: orderDate,
-          message: "Novo pedido recebido pela Luckercenter."
-        });
-        mailSent = true;
-      } catch (mailError) {
-        console.warn("Notificação por e-mail não enviada:", mailError);
-      }
-
       notice.textContent = "Pedido criado! Faça o Pix e confirme o pagamento abaixo.";
       form.remove();
       const summary = document.createElement("p");
@@ -454,7 +424,7 @@ function openPetPurchase(pet){
  const notice=document.createElement("p");notice.className="purchase-notice";
  form.addEventListener("submit",async e=>{e.preventDefault();send.disabled=true;notice.textContent="Enviando...";
  try{const {data,error}=await supabase.rpc("create_public_order",{p_pet_id:pet.id,p_customer_name:customer.value.trim(),p_customer_email:signedInUser?.email||"",p_roblox_nick:savedNick||nick.value.trim(),p_customer_message:msg.value.trim()});if(error)throw error;const order=Array.isArray(data)?data[0]:data;
- try{if(window.emailjs)await window.emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_ORDER_TEMPLATE_ID,{pet_name:pet.name,pet_variation:displayVariation(pet.variation),pet_price:price.textContent,customer_name:customer.value.trim(),customer_email:signedInUser?.email||"",roblox_nick:savedNick||nick.value.trim(),message:msg.value.trim(),order_id:order.order_code||order.id});}catch(mailErr){console.warn("Notificação por e-mail falhou",mailErr);}
+
  notice.textContent="Pedido "+(order.order_code||"recebido")+" registrado! Aguarde nosso contato. O Pix será conferido manualmente antes da entrega.";form.reset();send.textContent="Pedido enviado";
  }catch(err){console.error("Falha ao criar pedido individual:",err);notice.textContent=/não está mais disponível|estoque/i.test(err.message||"")?"Esse pet acabou de esgotar. Atualize o catálogo para ver a disponibilidade. 💚":"Não foi possível concluir seu pedido agora. Tente novamente ou fale com a vendedora pelo chat. 💚";send.disabled=false;send.textContent="Tentar novamente";}});
  panel.append(close,title,price,intro,friendLink,pix,copy,wa,form,notice);overlay.append(panel);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.append(overlay);
