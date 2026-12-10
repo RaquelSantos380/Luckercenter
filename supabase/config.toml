@@ -1,7 +1,10 @@
-project_id = "raky-pets-manager"
+project_id = "badcenliqfflyhyvqrza"
 
 [functions.public-catalog]
 verify_jwt = false
 
 [functions.backup-to-github]
 verify_jwt = true
+
+[functions.smart-worker]
+verify_jwt = false
