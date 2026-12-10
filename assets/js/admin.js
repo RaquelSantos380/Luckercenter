@@ -244,22 +244,22 @@ async function notifyBuyerByEmail(order,messageText){
  if(!order?.customer_email||!window.emailjs)return;
  try{await window.emailjs.send(EMAILJS_SERVICE_ID,EMAILJS_ORDER_TEMPLATE_ID,{
   to_email:order.customer_email,order_code:order.order_code||order.id,order_id:order.id,
-  customer_name:order.customer_name||"Compradora",customer_email:order.customer_email,
+  customer_name:order.customer_name||"Cliente",customer_email:order.customer_email,
   roblox_nick:order.roblox_nick||"",order_items:"Acesse o site Luckercenter para ver os detalhes da sua encomenda.",
   pet_name:order.pet_name||"Sua encomenda",pet_variation:order.pet_variation||"",
   pet_price:brl(order.pet_price),order_total:brl(order.pet_price),
   order_date:new Date().toLocaleString("pt-BR"),message:messageText
- });}catch(error){console.warn("Aviso por e-mail à compradora não enviado:",error);}
+ });}catch(error){console.warn("Aviso por e-mail à cliente não enviado:",error);}
 }
 function localDateTimeValue(date){const d=new Date(date);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
 function buildAdminConversation(order,messages){
  const wrap=node("div","order-chat-wrap admin-order-chat-wrap");
- const toggle=node("button","order-chat-toggle","💬");toggle.type="button";toggle.title="Abrir conversa com a compradora";toggle.setAttribute("aria-label","Abrir conversa com a compradora");
+ const toggle=node("button","order-chat-toggle","💬");toggle.type="button";toggle.title="Abrir conversa com a cliente";toggle.setAttribute("aria-label","Abrir conversa com a cliente");
  const section=node("section","order-conversation admin-order-conversation");section.hidden=true;
- const heading=node("div","order-chat-heading");heading.append(node("strong","","Conversa com a compradora"));
+ const heading=node("div","order-chat-heading");heading.append(node("strong","","Conversa com a cliente"));
  const close=node("button","order-chat-close","Fechar");close.type="button";close.addEventListener("click",()=>{section.hidden=true;toggle.setAttribute("aria-expanded","false");});heading.append(close);section.append(heading);
  const list=node("div","order-message-list");
- for(const item of messages||[]){const bubble=node("article","order-message "+(item.sender_role==="seller"?"from-seller":"from-customer"));bubble.append(node("span","order-message-author",item.sender_role==="seller"?"Você · Vendedora":"Compradora"),node("p","",item.message));if(item.delivery_start&&item.delivery_end)bubble.append(node("small","order-message-window","🕒 "+new Date(item.delivery_start).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" – "+new Date(item.delivery_end).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})));bubble.append(node("time","order-message-date",new Date(item.created_at).toLocaleString("pt-BR")));list.append(bubble);}
+ for(const item of messages||[]){const bubble=node("article","order-message "+(item.sender_role==="seller"?"from-seller":"from-customer"));bubble.append(node("span","order-message-author",item.sender_role==="seller"?"Você · Vendedor":"Cliente"),node("p","",item.message));if(item.delivery_start&&item.delivery_end)bubble.append(node("small","order-message-window","🕒 "+new Date(item.delivery_start).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" – "+new Date(item.delivery_end).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})));bubble.append(node("time","order-message-date",new Date(item.created_at).toLocaleString("pt-BR")));list.append(bubble);}
  if(!(messages||[]).length)list.append(node("p","order-conversation-empty","Nenhuma mensagem ainda. Você pode iniciar a conversa."));section.append(list);
  if(order.status!=="delivered"&&order.status!=="cancelled"){
   const formEl=document.createElement("form");formEl.className="order-message-form admin-message-form";
@@ -268,13 +268,13 @@ function buildAdminConversation(order,messages){
   for(const [label,hour,endHour] of choices){const chip=node("button","chat-chip chat-time-chip",label);chip.type="button";chip.addEventListener("click",async()=>{
    const from=new Date();if(label!=="Agora"){if(label==="Amanhã")from.setDate(from.getDate()+1);else if(from.getHours()>=endHour)from.setDate(from.getDate()+1);from.setHours(hour,0,0,0);}
    const to=new Date(from);to.setHours(label==="Agora"?to.getHours()+1:endHour,label==="Agora"?to.getMinutes():0,0,0);
-   const body=label==="Agora"?"Estou disponível agora para realizar a entrega do seu pedido! O Join está aberto. 💚":"Estarei disponível para realizar a entrega no período da "+(label==="Manhã"?"manhã":label==="Tarde"?"tarde":label==="Noite"?"noite":"manhã de amanhã")+". 💚";
+   const body=label==="Agora"?"Estou disponível agora para realizar a entrega do seu pedido! O Join está aberto. 🍷":"Estarei disponível para realizar a entrega no período da "+(label==="Manhã"?"manhã":label==="Tarde"?"tarde":label==="Noite"?"noite":"manhã de amanhã")+". 🍷";
    chip.disabled=true;const {error}=await supabase.from("order_messages").insert({order_id:order.id,sender_role:"seller",sender_id:currentUser.id,message:body,delivery_start:from.toISOString(),delivery_end:to.toISOString()});
-   if(error){ordersStatus.textContent="Não foi possível enviar: "+error.message;chip.disabled=false;return;}await notifyBuyerByEmail(order,"A vendedora enviou uma mensagem sobre sua encomenda. Entre no site Luckercenter para ler e responder.");await loadOrders();
+   if(error){ordersStatus.textContent="Não foi possível enviar: "+error.message;chip.disabled=false;return;}await notifyBuyerByEmail(order,"A vendedor enviou uma mensagem sobre sua encomenda. Entre no site Luckercenter para ler e responder.");await loadOrders();
   });availability.append(chip);}
   const message=document.createElement("textarea");message.rows=2;message.maxLength=2000;message.placeholder="Escreva uma mensagem...";
   const send=node("button","","Enviar");send.type="submit";formEl.append(availability,message,send);
-  formEl.addEventListener("submit",async e=>{e.preventDefault();const body=message.value.trim();if(!body)return;send.disabled=true;send.textContent="Enviando...";const {error}=await supabase.from("order_messages").insert({order_id:order.id,sender_role:"seller",sender_id:currentUser.id,message:body});if(error){ordersStatus.textContent="Não foi possível enviar: "+error.message;send.disabled=false;send.textContent="Enviar";return;}await notifyBuyerByEmail(order,"A vendedora enviou uma mensagem sobre sua encomenda: "+body+" Entre no site Luckercenter para responder.");await loadOrders();});
+  formEl.addEventListener("submit",async e=>{e.preventDefault();const body=message.value.trim();if(!body)return;send.disabled=true;send.textContent="Enviando...";const {error}=await supabase.from("order_messages").insert({order_id:order.id,sender_role:"seller",sender_id:currentUser.id,message:body});if(error){ordersStatus.textContent="Não foi possível enviar: "+error.message;send.disabled=false;send.textContent="Enviar";return;}await notifyBuyerByEmail(order,"A vendedor enviou uma mensagem sobre sua encomenda: "+body+" Entre no site Luckercenter para responder.");await loadOrders();});
   section.append(formEl);
  }
  toggle.addEventListener("click",()=>{section.hidden=!section.hidden;toggle.setAttribute("aria-expanded",String(!section.hidden));});wrap.append(toggle,section);return wrap;
