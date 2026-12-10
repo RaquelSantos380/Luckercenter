@@ -535,3 +535,21 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
 .site-header .brand>span:last-child,
 .site-footer>strong{white-space:nowrap;display:inline-block}
 .site-footer>strong{margin-bottom:8px}
+
+
+/* Refinamento do banner: vinho mais profundo, brilho discreto e textura suave */
+.intro{
+ background:
+  radial-gradient(ellipse at 84% 18%,rgba(139,35,51,.22) 0,transparent 30%),
+  radial-gradient(ellipse at 96% 100%,rgba(105,28,45,.18) 0,transparent 43%),
+  radial-gradient(ellipse at 5% 100%,rgba(34,8,18,.20) 0,transparent 42%),
+  linear-gradient(115deg,#250b15 0%,#401522 54%,#55202e 100%);
+ box-shadow:0 10px 25px rgba(48,10,23,.12);
+}
+.intro:before{opacity:.28}
+.intro:after{
+ color:rgba(239,211,190,.48);
+ opacity:.72;
+ text-shadow:0 0 22px rgba(226,178,160,.13);
+}
+.intro h1 span{color:#e6c4a7}
