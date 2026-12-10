@@ -529,3 +529,9 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
 @media(max-width:600px){
  .intro{min-height:155px;padding:25px 20px}
 }
+
+
+/* Marca sempre em uma linha: Luckercenter */
+.site-header .brand>span:last-child,
+.site-footer>strong{white-space:nowrap;display:inline-block}
+.site-footer>strong{margin-bottom:8px}
