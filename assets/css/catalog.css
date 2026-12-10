@@ -553,3 +553,19 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
  text-shadow:0 0 22px rgba(226,178,160,.13);
 }
 .intro h1 span{color:#e6c4a7}
+
+
+/* Ajuste do degradê: vinho mais luminoso e com transição visível */
+.intro{
+ background:
+  radial-gradient(ellipse at 82% 28%,rgba(171,54,69,.48) 0,transparent 34%),
+  radial-gradient(ellipse at 55% 115%,rgba(117,35,54,.38) 0,transparent 48%),
+  linear-gradient(112deg,#3a101f 0%,#642033 43%,#843044 76%,#6b2638 100%);
+ box-shadow:0 10px 26px rgba(73,18,36,.14);
+}
+.intro:before{opacity:.38}
+.intro:after{
+ color:rgba(247,224,211,.62);
+ opacity:.82;
+ text-shadow:0 0 26px rgba(245,205,190,.22);
+}
