@@ -411,3 +411,44 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
 
 /* Luckercenter: base neutra; vinho reservado a ações e destaques */
 :root{--page:#f0ede3;--surface:#fffdf8;--ink:#3d3030;--muted:#817675;--line:#ded8ca;--green:#7b2633;--dark:#571923;--soft:#f3e9e5}
+
+
+/* Identidade Luckercenter — estoque com atmosfera vinho, sem rosa */
+.brand-accent{color:#7b2633!important}
+.brand-mark{background:linear-gradient(145deg,#571923,#8f2634)!important;color:#fff!important;box-shadow:0 5px 15px #57192325}
+.intro{
+ position:relative;isolation:isolate;overflow:hidden;
+ min-height:220px;padding:clamp(26px,5vw,48px);
+ border:1px solid #6e2630;border-radius:25px;
+ background:
+  radial-gradient(ellipse at 82% 18%,#a92d36 0,transparent 31%),
+  radial-gradient(ellipse at 96% 100%,#7b2633 0,transparent 42%),
+  radial-gradient(ellipse at 5% 100%,#42101b 0,transparent 42%),
+  linear-gradient(115deg,#210910 0%,#48121e 53%,#641b28 100%);
+ box-shadow:0 16px 38px #57192320;
+}
+.intro:before{
+ content:"";position:absolute;z-index:-1;inset:-65%;
+ background:repeating-radial-gradient(ellipse at 76% 50%,transparent 0 34px,#ffffff0b 36px 39px,transparent 42px 70px);
+ transform:rotate(-13deg);pointer-events:none;
+}
+.intro:after{
+ content:"✦";position:absolute;right:7%;top:12%;color:#f4d9b866;
+ font-size:clamp(4rem,10vw,7rem);line-height:1;
+ text-shadow:0 0 35px #e7a7a233;pointer-events:none;
+}
+.intro-copy-wrap{max-width:680px}
+.intro-kicker{margin:0 0 13px;color:#e4bd91;font-size:.7rem;font-weight:850;letter-spacing:.19em}
+.intro h1{max-width:650px;color:#fffaf2;font-size:clamp(2rem,5vw,3.3rem);line-height:1.06;text-shadow:0 3px 18px #16050a55}
+.intro h1 span{color:#e8c49a}
+.intro-subtitle{margin:13px 0 0;color:#f1dfe0;font-size:.92rem;line-height:1.5}
+.site-header{background:#fffdf8;border-bottom-color:#e2d7cc}
+.brand{font-size:1.18rem;letter-spacing:-.045em}
+.site-footer strong{color:#3d3030}
+.site-footer .brand-accent{color:#7b2633}
+@media(max-width:600px){
+ .intro{min-height:190px;padding:25px 21px;border-radius:20px}
+ .intro h1{font-size:2rem}
+ .intro-subtitle{font-size:.82rem}
+ .intro:after{right:5%;top:8%;font-size:4rem}
+}
