@@ -1,6 +1,6 @@
 import { supabase, isSupabaseConfigured } from "./supabaseClient.js";
 import { EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_ORDER_TEMPLATE_ID } from "./config.js";
-const PIX_KEY="62992900737"; const WHATSAPP="5512988518977";
+const PIX_KEY=""; const WHATSAPP="5512988518977";
 
 const grid = document.querySelector("#pet-grid");
 const count = document.querySelector("#results-count");
@@ -232,7 +232,7 @@ function openCart() {
         p_customer_name: customerName,
         p_customer_email: signedInUser?.email || "",
         p_roblox_nick: customerNick,
-        p_customer_message: "Pedido feito pelo carrinho Raky Pets."
+        p_customer_message: "Pedido feito pelo carrinho Luckercenter."
       });
       if (error) throw error;
       const created = Array.isArray(data) ? data[0] : data;
@@ -250,7 +250,7 @@ function openCart() {
       try {
         if (!window.emailjs) throw new Error("EmailJS não está carregado.");
         await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_ORDER_TEMPLATE_ID, {
-          to_email: "raquelgata780@gmail.com",
+          to_email: "luckerlululu@gmail.com",
           order_code: orderCode,
           order_id: created.id,
           customer_name: customerName,
@@ -262,7 +262,7 @@ function openCart() {
           pet_price: money(total),
           order_total: money(total),
           order_date: orderDate,
-          message: "Novo pedido recebido pela Raky Pets."
+          message: "Novo pedido recebido pela Luckercenter."
         });
         mailSent = true;
       } catch (mailError) {
@@ -282,7 +282,7 @@ function openCart() {
       friendLink.textContent = "＋ Enviar pedido de amizade no Roblox";
       const pix = document.createElement("div");
       pix.className = "pix-box";
-      pix.textContent = "Chave Pix (celular): " + PIX_KEY;
+      pix.textContent = PIX_KEY ? "Chave Pix: " + PIX_KEY : "Chave Pix será informada pelo vendedor.";
       const copy = document.createElement("button");
       copy.type = "button";
       copy.className = "secondary-action";
@@ -327,7 +327,7 @@ function openCart() {
       pixHint.textContent = "Se já realizou o Pix, toque em “Já realizei o pagamento”.";
       panel.append(summary, friendLink, pix, copy, pixHint, paid);
     } catch (error) {
-      console.error("Falha ao criar pedido na Raky Pets:", error);
+      console.error("Falha ao criar pedido na Luckercenter:", error);
       const failureMessage = String(error?.message || "");
       const isValidationFailure = /estoque|carrinho|preencha|quantidade|disponível|inválid/i.test(failureMessage);
       notice.textContent = isValidationFailure
@@ -442,10 +442,10 @@ function openPetPurchase(pet){
  const title=document.createElement("h2");title.textContent="🐾 "+pet.name+(displayVariation(pet.variation)?" · "+displayVariation(pet.variation):"");
  const price=document.createElement("p");price.className="purchase-price";price.textContent=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(pet.price));
  const intro=document.createElement("p");intro.textContent="Preencha seus dados para solicitar este pet. O pedido só será confirmado após conferirmos o pagamento.";
- const pix=document.createElement("div");pix.className="pix-box";pix.textContent="Chave Pix (celular): "+PIX_KEY;
+ const pix=document.createElement("div");pix.className="pix-box";pix.textContent=PIX_KEY ? "Chave Pix: "+PIX_KEY : "Chave Pix será informada pelo vendedor.";
  const copy=document.createElement("button");copy.type="button";copy.className="secondary-action";copy.textContent="Copiar chave Pix";copy.onclick=async()=>{try{await navigator.clipboard.writeText(PIX_KEY);copy.textContent="Chave copiada!";}catch{copy.textContent="Copie: "+PIX_KEY;}};
  const friendLink=document.createElement("a");friendLink.className="roblox-friend-action";friendLink.href="https://www.roblox.com/pt/users/3259941596/profile";friendLink.target="_blank";friendLink.rel="noopener";friendLink.textContent="＋ Enviar pedido de amizade no Roblox";
- const wa=document.createElement("a");wa.className="whatsapp-action";wa.target="_blank";wa.rel="noopener";wa.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Olá! Tenho interesse em comprar o pet "+pet.name+(displayVariation(pet.variation)?" ("+displayVariation(pet.variation)+")":"")+" do catálogo da Raky Pets.");wa.textContent="Conversar pelo WhatsApp";
+ const wa=document.createElement("a");wa.className="whatsapp-action";wa.target="_blank";wa.rel="noopener";wa.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Olá! Tenho interesse em comprar o pet "+pet.name+(displayVariation(pet.variation)?" ("+displayVariation(pet.variation)+")":"")+" do catálogo da Luckercenter.");wa.textContent="Conversar pelo WhatsApp";
  const form=document.createElement("form");form.className="purchase-form";
  const field=(labelText,name,type)=>{const l=document.createElement("label");l.textContent=labelText;const i=document.createElement("input");i.name=name;i.type=type||"text";i.required=true;l.append(i);form.append(l);return i;};
  const customer=field("Seu nome","customer_name"),savedNick=getSavedRobloxNick(),nick=savedNick?null:field("Nick do Roblox","roblox_nick");
@@ -599,7 +599,7 @@ function renderOrderConversation(order, messages){
  const hint=orderNode("span","order-chat-hint",lastMessage?.sender_role==="seller"?"☝🏻 A vendedora te enviou uma mensagem. Toque no balão para ler.":lastMessage?.sender_role==="customer"?"Mensagem enviada. Aguardando resposta da vendedora.":"👈🏻 Precisa falar comigo? Toque no balão para conversar.");
  const panel=orderNode("section","order-conversation");panel.hidden=openCustomerChatOrderId!==order.id;
  const list=orderNode("div","order-message-list");
- for(const item of messages||[]){const bubble=orderNode("article","order-message "+(item.sender_role==="seller"?"from-seller":"from-customer"));bubble.append(orderNode("span","order-message-author",item.sender_role==="seller"?"Raky Pets":"Você"),orderNode("p","",item.message));if(item.delivery_start&&item.delivery_end)bubble.append(orderNode("small","order-message-window","🕒 "+new Date(item.delivery_start).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" – "+new Date(item.delivery_end).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})));bubble.append(orderNode("time","order-message-date",new Date(item.created_at).toLocaleString("pt-BR")));list.append(bubble);}
+ for(const item of messages||[]){const bubble=orderNode("article","order-message "+(item.sender_role==="seller"?"from-seller":"from-customer"));bubble.append(orderNode("span","order-message-author",item.sender_role==="seller"?"Luckercenter":"Você"),orderNode("p","",item.message));if(item.delivery_start&&item.delivery_end)bubble.append(orderNode("small","order-message-window","🕒 "+new Date(item.delivery_start).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" – "+new Date(item.delivery_end).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})));bubble.append(orderNode("time","order-message-date",new Date(item.created_at).toLocaleString("pt-BR")));list.append(bubble);}
  if((messages||[]).length)panel.append(list);
  if(order.status!=="delivered"&&order.status!=="cancelled"){
   const form=document.createElement("form");form.className="order-message-form";
