@@ -452,3 +452,18 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
  .intro-subtitle{font-size:.82rem}
  .intro:after{right:5%;top:8%;font-size:4rem}
 }
+
+
+/* Ajuste de proporção do banner principal */
+.intro{min-height:158px;padding:25px 32px;border-radius:21px}
+.intro-kicker{margin-bottom:8px;font-size:.64rem}
+.intro h1{font-size:clamp(1.8rem,4vw,2.65rem);line-height:1.08}
+.intro-subtitle{margin-top:8px;font-size:.84rem}
+.intro:after{font-size:clamp(3.2rem,7vw,5rem);right:8%;top:16%}
+@media(max-width:600px){
+ .intro{min-height:132px;padding:20px 19px;border-radius:17px}
+ .intro-kicker{margin-bottom:7px;font-size:.59rem}
+ .intro h1{font-size:1.75rem}
+ .intro-subtitle{margin-top:6px;font-size:.76rem}
+ .intro:after{font-size:3.2rem;right:5%;top:12%}
+}
