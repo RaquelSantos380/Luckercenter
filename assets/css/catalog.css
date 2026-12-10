@@ -611,3 +611,18 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
  .intro h1{font-size:2rem}
  .intro-subtitle{font-size:.82rem}
 }
+
+
+/* Logotipo oficial ilustrado também no cabeçalho */
+.site-header .brand-mark{
+ display:block!important;
+ width:43px!important;height:43px!important;flex:0 0 43px!important;
+ padding:0!important;overflow:hidden!important;border-radius:14px!important;
+ background:#7b2633!important;box-shadow:0 4px 12px #57192324!important;
+}
+.site-header .brand-mark img{
+ display:block;width:100%;height:100%;object-fit:cover;
+}
+@media(max-width:600px){
+ .site-header .brand-mark{width:36px!important;height:36px!important;flex-basis:36px!important;border-radius:12px!important}
+}
