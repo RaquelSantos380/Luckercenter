@@ -473,7 +473,7 @@ async function loadCatalog() {
 
   count.textContent = "Carregando catálogo...";
   try {
-    const response = await fetch("https://tbwqkfdfzldozdrjdylo.supabase.co/functions/v1/smart-worker", {
+    const response = await fetch("https://badcenliqfflyhyvqrza.supabase.co/functions/v1/smart-worker", {
       method: "GET",
       cache: "no-store",
     });
