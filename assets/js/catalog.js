@@ -276,7 +276,7 @@ function openCart() {
       summary.textContent = "Nome: " + customerName + " · Roblox: " + customerNick + " · Código: " + orderCode;
       const friendLink = document.createElement("a");
       friendLink.className = "roblox-friend-action";
-      friendLink.href = "https://www.roblox.com/pt/users/3259941596/profile";
+      friendLink.href = "https://www.roblox.com/pt/users/4345186401/profile";
       friendLink.target = "_blank";
       friendLink.rel = "noopener";
       friendLink.textContent = "＋ Enviar pedido de amizade no Roblox";
@@ -444,7 +444,7 @@ function openPetPurchase(pet){
  const intro=document.createElement("p");intro.textContent="Preencha seus dados para solicitar este pet. O pedido só será confirmado após conferirmos o pagamento.";
  const pix=document.createElement("div");pix.className="pix-box";pix.textContent=PIX_KEY ? "Chave Pix: "+PIX_KEY : "Chave Pix será informada pelo vendedor.";
  const copy=document.createElement("button");copy.type="button";copy.className="secondary-action";copy.textContent="Copiar chave Pix";copy.onclick=async()=>{try{await navigator.clipboard.writeText(PIX_KEY);copy.textContent="Chave copiada!";}catch{copy.textContent="Copie: "+PIX_KEY;}};
- const friendLink=document.createElement("a");friendLink.className="roblox-friend-action";friendLink.href="https://www.roblox.com/pt/users/3259941596/profile";friendLink.target="_blank";friendLink.rel="noopener";friendLink.textContent="＋ Enviar pedido de amizade no Roblox";
+ const friendLink=document.createElement("a");friendLink.className="roblox-friend-action";friendLink.href="https://www.roblox.com/pt/users/4345186401/profile";friendLink.target="_blank";friendLink.rel="noopener";friendLink.textContent="＋ Enviar pedido de amizade no Roblox";
  const wa=document.createElement("a");wa.className="whatsapp-action";wa.target="_blank";wa.rel="noopener";wa.href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent("Olá! Tenho interesse em comprar o pet "+pet.name+(displayVariation(pet.variation)?" ("+displayVariation(pet.variation)+")":"")+" do catálogo da Luckercenter.");wa.textContent="Conversar pelo WhatsApp";
  const form=document.createElement("form");form.className="purchase-form";
  const field=(labelText,name,type)=>{const l=document.createElement("label");l.textContent=labelText;const i=document.createElement("input");i.name=name;i.type=type||"text";i.required=true;l.append(i);form.append(l);return i;};
