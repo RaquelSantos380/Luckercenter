@@ -1,0 +1,7 @@
+project_id = "raky-pets-manager"
+
+[functions.public-catalog]
+verify_jwt = false
+
+[functions.backup-to-github]
+verify_jwt = true
