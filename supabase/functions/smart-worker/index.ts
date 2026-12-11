@@ -74,17 +74,22 @@ serve(async (req) => {
       .map((item) => item.snapshot)
       .filter((pet) => pet && pet.id);
 
-    const petIds = snapshots.map((pet) => pet.id);
-    let livePets = [];
+    const petIds = [...new Set(snapshots.map((pet) => pet.id))];
+    const livePets = [];
 
-    if (petIds.length) {
+    // Query in small batches to avoid oversized PostgREST requests when the
+    // published catalog contains many pets.
+    const batchSize = 100;
+
+    for (let i = 0; i < petIds.length; i += batchSize) {
+      const batch = petIds.slice(i, i + batchSize);
       const { data, error: stockError } = await supabase
         .from("pets")
         .select("id,quantity,archived")
-        .in("id", petIds);
+        .in("id", batch);
 
       if (stockError) throw stockError;
-      livePets = data ?? [];
+      if (data?.length) livePets.push(...data);
     }
 
     const liveStock = new Map(livePets.map((pet) => [pet.id, pet]));
