@@ -15,13 +15,11 @@ if (!header || !accountArea || !isSupabaseConfigured) {
 
   const requestArea = document.createElement("section");
   requestArea.className = "pet-request-area";
-  requestArea.hidden = true;
   requestArea.innerHTML =
-    '<div class="pet-request-heading"><div><span class="pet-request-kicker">PEDIDO ESPECIAL</span><strong>Encomendas personalizadas</strong><p>Peça um pet que não encontrou no catálogo.</p></div><button type="button" class="pet-request-close" aria-label="Fechar encomendas">✕</button></div><div class="pet-request-list" aria-live="polite"></div>';
-  accountArea.after(requestArea);
+    '<div class="pet-request-heading"><div><span class="pet-request-kicker">PEDIDOS ESPECIAIS</span><strong>Encomendas personalizadas</strong><p>Propostas de pets que você pediu fora do catálogo.</p></div></div><div class="pet-request-list" aria-live="polite"></div>';
+  accountArea.append(requestArea);
 
   const list = requestArea.querySelector(".pet-request-list");
-  const closeArea = requestArea.querySelector(".pet-request-close");
   let currentUser = null;
   let requestLoadId = 0;
 
@@ -35,8 +33,9 @@ if (!header || !accountArea || !isSupabaseConfigured) {
   };
 
   function openRequestArea() {
-    requestArea.hidden = false;
-    requestArea.scrollIntoView({ behavior: "smooth", block: "start" });
+    accountArea.hidden = false;
+    accountArea.scrollIntoView({ behavior: "smooth", block: "start" });
+    loadRequests();
   }
 
   function showLoginRequired() {
@@ -483,28 +482,29 @@ if (!header || !accountArea || !isSupabaseConfigured) {
       return;
     }
     openRequestArea();
-    loadRequests();
     openForm();
   });
 
-  closeArea.addEventListener("click", () => {
-    requestArea.hidden = true;
+  document.querySelector(".orders-shortcut")?.addEventListener("click", () => {
+    window.setTimeout(() => {
+      if (!accountArea.hidden) loadRequests();
+    }, 0);
   });
 
   supabase.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
-    if (!currentUser && !requestArea.hidden) {
+    if (!currentUser && !accountArea.hidden) {
       list.replaceChildren(el("p", "account-empty", "Entre com Google para acompanhar suas propostas."));
     }
-    if (currentUser && !requestArea.hidden) window.setTimeout(loadRequests, 0);
+    if (currentUser && !accountArea.hidden) window.setTimeout(loadRequests, 0);
   });
 
   supabase.auth.getSession().then(({ data }) => {
     currentUser = data.session?.user || null;
-    if (currentUser && !requestArea.hidden) loadRequests();
+    if (currentUser && !accountArea.hidden) loadRequests();
   });
 
   window.setInterval(() => {
-    if (currentUser && !requestArea.hidden) loadRequests();
+    if (currentUser && !accountArea.hidden) loadRequests();
   }, 30000);
 }
