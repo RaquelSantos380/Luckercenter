@@ -266,11 +266,29 @@ if (!header || !accountArea || !isSupabaseConfigured) {
           throw error;
         }
 
-        notice.textContent = "Proposta enviada! Você pode acompanhar a resposta na área de encomendas.";
         form.reset();
         preview.hidden = true;
         croppedBlob = null;
         cropButton.disabled = true;
+        const success = el("section", "pet-request-success");
+        success.setAttribute("role", "status");
+        success.setAttribute("aria-live", "assertive");
+        success.append(el("div", "pet-request-success-icon", "✓"));
+        success.append(el("p", "pet-request-success-kicker", "ENVIO CONFIRMADO"));
+        success.append(el("h2", "", "Sua proposta foi enviada com sucesso!"));
+        success.append(el("p", "", "Recebemos sua encomenda. Ela já está registrada e aguardando avaliação do vendedor."));
+        success.append(el("p", "pet-request-success-note", "Você poderá acompanhar o andamento e ver a resposta em “Suas encomendas”."));
+        const goOrders = el("button", "pet-request-success-button", "Ver minhas encomendas");
+        goOrders.type = "button";
+        goOrders.addEventListener("click", () => {
+          overlay.remove();
+          accountArea.hidden = false;
+          requestArea.hidden = false;
+          accountArea.scrollIntoView({ behavior: "smooth", block: "start" });
+          loadRequests();
+        });
+        success.append(goOrders);
+        panel.replaceChildren(close, success);
         await loadRequests();
       } catch (error) {
         console.error("Falha ao enviar encomenda personalizada:", error);
