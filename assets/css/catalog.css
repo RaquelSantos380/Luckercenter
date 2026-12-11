@@ -631,3 +631,66 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
 /* Rodapé: manter "Luckercenter" inteiro na mesma linha */
 .site-footer>strong{white-space:nowrap!important;display:inline-block!important}
 .site-footer>strong .brand-accent{display:inline!important;white-space:nowrap!important}
+
+
+/* Luckercenter — encomendas personalizadas */
+.request-pet-button{
+  flex:0 0 auto;min-height:42px;padding:10px 14px;border:1px solid #7b2633;
+  border-radius:999px;background:#fffdf8;color:#7b2633;font:inherit;
+  font-size:.78rem;font-weight:850;white-space:nowrap;cursor:pointer;
+  box-shadow:0 4px 12px #57192312;transition:background .18s,transform .18s;
+}
+.request-pet-button:hover{background:#f3e9e5;transform:translateY(-1px)}
+.pet-request-area{
+  width:min(1120px,calc(100% - 36px));margin:0 auto 26px;padding:18px;
+  border:1px solid #ded8ca;border-radius:20px;background:#fffdf8;
+  box-shadow:0 10px 28px #5719230b;scroll-margin-top:14px;
+}
+.pet-request-area[hidden]{display:none!important}
+.pet-request-heading,.pet-request-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pet-request-heading strong{display:block;color:#4b1720;font-size:1.08rem}
+.pet-request-heading p{margin:5px 0 0;color:#806d71;font-size:.82rem;line-height:1.45}
+.pet-request-kicker{display:block;margin-bottom:5px;color:#9b2636;font-size:.62rem;font-weight:900;letter-spacing:.16em}
+.pet-request-close{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:0;border-radius:50%;background:#f3e9e5;color:#7b2633;font-size:1.2rem;cursor:pointer}
+.pet-request-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.pet-request-card{display:grid;align-content:start;gap:9px;min-width:0;padding:14px;border:1px solid #e5ded5;border-radius:15px;background:#fff}
+.pet-request-card-top{font-size:.8rem}.pet-request-card-top time{color:#958589;font-size:.68rem;text-align:right}
+.pet-request-card-image{width:100%;max-height:190px;object-fit:contain;border-radius:12px;background:#f0ede3}
+.pet-request-status{margin:0;color:#941d2d;font-size:.82rem;font-weight:850}
+.pet-request-counter{margin:0;color:#765e42;font-size:.84rem;line-height:1.5;font-weight:700;overflow-wrap:anywhere}
+.pet-request-actions,.pet-request-admin-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pet-request-actions button,.pet-request-admin-actions button{min-height:40px;padding:9px 12px;border:0;border-radius:10px;background:#7b2633;color:#fff;font:inherit;font-size:.76rem;font-weight:800;cursor:pointer}
+.pet-request-actions .secondary-action,.pet-request-admin-actions .button-secondary{background:#f3e9e5;color:#7b2633}
+.pet-request-form-panel{gap:13px}.pet-request-intro,.pet-request-deadline,.pet-request-photo-hint{margin:0;color:#806d71;font-size:.84rem;line-height:1.5}
+.pet-request-preview{width:min(100%,190px);height:190px;object-fit:contain;border-radius:14px;background:#f0ede3}
+.pet-request-form-panel .purchase-form input[type=file]{padding:9px;background:#fffdf8}
+.pet-request-form-panel .purchase-form input[type=number]{appearance:textfield}
+.pet-request-form-panel .purchase-form input:focus{outline:2px solid #c9b9a8;outline-offset:1px}
+.pet-request-chat-wrap{width:100%;align-items:flex-start}
+.pet-request-chat-wrap .order-conversation{width:100%;max-width:560px}
+.pet-request-chat-wrap .order-message-list{display:flex;flex-direction:column;gap:7px;max-height:230px;overflow:auto}
+.pet-request-chat-wrap .order-message{width:fit-content;max-width:88%;padding:8px 10px;border:1px solid #ded8ca;border-radius:13px;background:#fff}
+.pet-request-chat-wrap .order-message.from-seller{align-self:flex-end;background:#f3e9e5}
+.pet-request-chat-wrap .order-message.from-customer{align-self:flex-start}
+.pet-request-chat-wrap .order-message p{margin:0;font-size:.84rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.pet-request-chat-wrap .order-message-author,.pet-request-chat-wrap .order-message-date{display:block;font-size:.7rem;color:#817675}
+.pet-request-chat-wrap .order-chat-toggle{width:40px;min-width:40px}
+.pet-request-chat-wrap .order-message-form{display:grid;gap:8px}
+.pet-request-chat-wrap .order-message-form textarea{width:100%;min-height:42px;padding:9px 11px;border:1px solid #ded8ca;border-radius:10px;font:inherit}
+.pet-request-chat-wrap .order-message-form button{justify-self:start;min-height:38px;padding:8px 14px;border:0;border-radius:10px;background:#7b2633;color:#fff;font-weight:800}
+#request-crop-modal{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:16px;background:#18251dcc}
+#request-crop-modal .editor-panel{width:min(100%,560px);max-height:94vh;overflow:auto;padding:22px;border:1px solid #ded8ca;border-radius:20px;background:#fffdf8;box-shadow:0 24px 70px #18251d35;display:grid;gap:14px}
+#request-crop-modal h2{margin:0;color:#4b1720}
+#request-crop-modal .crop-image{display:block;max-width:100%;max-height:60vh}
+#request-crop-modal .editor-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#request-crop-modal .editor-actions button{min-height:42px;padding:9px 14px;border:0;border-radius:11px;background:#7b2633;color:#fff;font:inherit;font-weight:800}
+#request-crop-modal .editor-actions button:first-child{background:#f3e9e5;color:#7b2633}
+@media(max-width:650px){
+  .site-header{flex-wrap:wrap;row-gap:8px;padding-top:10px;padding-bottom:10px}
+  .request-pet-button{min-height:38px;padding:8px 10px;font-size:.68rem}
+  .pet-request-list{grid-template-columns:1fr}
+  .pet-request-area{width:calc(100% - 20px);padding:14px;border-radius:16px}
+}
+@media(max-width:390px){
+  .request-pet-button{font-size:.64rem;padding:7px 8px}
+}
