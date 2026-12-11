@@ -694,3 +694,17 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
 @media(max-width:390px){
   .request-pet-button{font-size:.64rem;padding:7px 8px}
 }
+
+
+/* Encomendas personalizadas dentro da área "Suas encomendas" */
+#customer-orders-area .pet-request-area{
+  width:100%;max-width:none;margin:18px 0 0;padding:16px;
+  border:1px solid #e5ded5;border-radius:16px;background:#fffdf8;
+  box-shadow:none;scroll-margin-top:12px
+}
+#customer-orders-area .pet-request-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+#customer-orders-area .pet-request-card{background:#fff}
+@media(max-width:650px){
+  #customer-orders-area .pet-request-area{width:100%;padding:13px}
+  #customer-orders-area .pet-request-list{grid-template-columns:1fr}
+}
