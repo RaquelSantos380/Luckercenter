@@ -107,7 +107,7 @@ if (!header || !accountArea || !isSupabaseConfigured) {
     cropButton.disabled = true;
     form.append(cropButton);
 
-    const photoHint = el("p", "pet-request-photo-hint", "Escolha uma imagem de até 5 MB e ajuste o corte antes de enviar.");
+    const photoHint = el("p", "pet-request-photo-hint", "Escolha uma foto do pet. Recortar é opcional — você pode enviar a imagem original.");
     form.append(photoHint);
 
     let cropper = null;
@@ -141,7 +141,7 @@ if (!header || !accountArea || !isSupabaseConfigured) {
       preview.src = sourceUrl;
       preview.hidden = false;
       cropButton.disabled = false;
-      photoHint.textContent = "Agora ajuste o enquadramento da foto.";
+      photoHint.textContent = "Foto selecionada! Você pode enviar assim mesmo ou cortar se quiser.";
     });
 
     cropButton.addEventListener("click", () => {
@@ -223,8 +223,9 @@ if (!header || !accountArea || !isSupabaseConfigured) {
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!croppedBlob) {
-        notice.textContent = "Ajuste e corte a foto antes de enviar.";
+      const chosen = file.files?.[0];
+      if (!chosen) {
+        notice.textContent = "Selecione uma foto do pet antes de enviar.";
         return;
       }
 
@@ -244,12 +245,15 @@ if (!header || !accountArea || !isSupabaseConfigured) {
 
       send.disabled = true;
       send.textContent = "Enviando...";
-      const path = currentUser.id + "/" + crypto.randomUUID() + ".jpg";
+      const imageBlob = croppedBlob || chosen;
+      const imageType = croppedBlob ? "image/jpeg" : chosen.type;
+      const imageExt = croppedBlob ? "jpg" : ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[chosen.type] || "jpg");
+      const path = currentUser.id + "/" + crypto.randomUUID() + "." + imageExt;
 
       try {
         const { error: uploadError } = await supabase.storage
           .from("order-request-images")
-          .upload(path, croppedBlob, { contentType: "image/jpeg", upsert: false });
+          .upload(path, imageBlob, { contentType: imageType, upsert: false });
         if (uploadError) throw uploadError;
 
         const { data, error } = await supabase.from("pet_requests").insert({
