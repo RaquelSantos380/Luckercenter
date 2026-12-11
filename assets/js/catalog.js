@@ -54,6 +54,10 @@ function displayOrdersArrowIfClosed() {
   if (!document.body.contains(pendingOrdersArrow.hint)) {
     document.body.append(pendingOrdersArrow.hint);
   }
+  // Posiciona a indicação diretamente abaixo do atalho "Suas encomendas".
+  const target = ordersShortcut.getBoundingClientRect();
+  pendingOrdersArrow.hint.style.top = Math.max(8, target.bottom + 6) + "px";
+  pendingOrdersArrow.hint.style.right = Math.max(8, window.innerWidth - target.right) + "px";
 }
 
 function showOrdersArrow(orderId) {
