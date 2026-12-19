@@ -719,3 +719,13 @@ body{background:radial-gradient(ellipse at 8% 8%,#f0ede3 0,transparent 34%),radi
 .pet-request-success .pet-request-success-note{padding:12px 14px;border-radius:13px;background:#f3e9e5;color:#571923;font-weight:700}
 .pet-request-success-button{width:100%;max-width:340px;min-height:48px;margin-top:5px;border:0;border-radius:999px;background:#7b2633;color:#fff;font:inherit;font-weight:850;cursor:pointer;box-shadow:0 6px 16px #57192325}
 .pet-request-success-button:hover{background:#941d2d}
+
+
+/* Orientação para compra de vários pets no mesmo pedido */
+.cart-instruction{
+ width:fit-content;max-width:100%;margin:10px 0 8px;padding:9px 13px;
+ border:1px solid #e5d8d2;border-radius:12px;background:#fffaf7;
+ color:#76545a;font-size:.82rem;line-height:1.45
+}
+.add-cart-button[aria-pressed="true"]{background:#f3e9e5;color:#7b2633;border:1px solid #d9bcc0}
+.add-cart-button:disabled{opacity:.72;cursor:not-allowed}
