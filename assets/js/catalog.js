@@ -356,6 +356,9 @@ function render() {
   for (const pet of rows) {
     const card = document.createElement("article");
     card.className = "pet-card";
+    card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Comprar "+pet.name);
+    card.addEventListener("click",()=>toggleCartItem(pet));
+    card.addEventListener("keydown",e=>{if(e.target!==card)return;if(e.key==="Enter"||e.key===" "){e.preventDefault();toggleCartItem(pet);}});
     const imageWrap = document.createElement("div");
     imageWrap.className = "pet-image-wrap";
     const img = document.createElement("img");
@@ -393,16 +396,8 @@ function render() {
     addButton.className = "add-cart-button";
     const selectedItem = cart.find(item => item.id === pet.id);
     const selectedQuantity = Number(selectedItem?.cartQuantity || 0);
-    const stockLimitReached = selectedQuantity >= Number(pet.quantity || 1);
-    addButton.textContent = stockLimitReached
-      ? "✓ Limite do estoque no carrinho"
-      : selectedQuantity
-        ? "✓ No carrinho (" + selectedQuantity + ") · + Adicionar mais"
-        : "+ Adicionar ao carrinho";
-    addButton.disabled = stockLimitReached;
-    addButton.setAttribute("aria-label", selectedQuantity
-      ? pet.name + " no carrinho: " + selectedQuantity + ". Adicionar mais unidades."
-      : "Adicionar " + pet.name + " ao carrinho");
+    addButton.textContent = selectedQuantity ? "＋ Adicionar mais (" + selectedQuantity + ")" : "+ Adicionar";
+    addButton.disabled = selectedQuantity >= Number(pet.quantity || 1);
     addButton.setAttribute("aria-pressed", String(selectedQuantity > 0));
     addButton.addEventListener("click", event => { event.stopPropagation(); addToCart(pet); });
     info.append(addButton);
