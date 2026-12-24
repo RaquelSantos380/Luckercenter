@@ -185,3 +185,12 @@
 .bulk-edit-fields label{display:grid;gap:5px;font-size:.72rem}.bulk-edit-fields input{min-width:0;padding:0 8px;font-size:.8rem}
 .bulk-edit-form .editor-actions{grid-column:1/-1}
 @media(max-width:650px){.bulk-list,.bulk-edit-form{grid-template-columns:1fr}.bulk-shared-price{grid-template-columns:1fr}.bulk-edit-fields{grid-template-columns:1fr 1fr 1fr}.bulk-controls{align-items:stretch}.bulk-controls button{flex:1}}
+
+/* Ações principais sempre acessíveis antes da lista, mesmo com centenas de itens */
+.bulk-controls{position:sticky;top:8px;z-index:8;padding:10px;background:#fffdf8;border:1px solid var(--line);border-radius:12px;box-shadow:0 5px 18px #3d303015}
+.bulk-controls button:nth-child(1){order:-1;white-space:normal}
+.bulk-controls .muted{font-weight:700}
+.elve-bulk-suggestions{grid-column:1/-1;display:grid;gap:5px;max-height:150px;overflow:auto}
+.elve-bulk-suggestions[hidden]{display:none}
+.elve-bulk-suggestions button{min-height:34px;padding:6px 9px;text-align:left;font-size:.76rem}
+.elve-bulk-hint{grid-column:1/-1;display:block;font-size:.7rem;line-height:1.35;color:var(--muted)}
