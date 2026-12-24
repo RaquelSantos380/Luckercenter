@@ -18,13 +18,26 @@ async function loadElvebredd(){
  return elvebreddPromise;
 }
 function elveVariant(v){
- const c=String(v||"").trim().toUpperCase().replace(/\\s+/g,"");
+ const raw=String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim().toUpperCase();
+ const c=raw.replace(/[^A-Z]/g,"");
  let age="default",potion="nopotion";
- if(c.startsWith("M"))age="mega";else if(c.startsWith("N"))age="neon";
- if(c.includes("FR"))potion="fly_ride";else if(c.endsWith("R"))potion="ride";else if(c.endsWith("F"))potion="fly";
+ if(/^(MFR|MR|MF|M)$/.test(c))age="mega";
+ else if(/^(NFR|NR|NF|N)$/.test(c))age="neon";
+ else if(/^(FR|F|R)$/.test(c))age="default";
+ else {
+  if(/MEGA/.test(c))age="mega";
+  else if(/NEON/.test(c))age="neon";
+  const fly=/FLY|VOADOR|VOADORA/.test(c);
+  const ride=/RIDE|MONTAVEL/.test(c);
+  if(fly&&ride)potion="fly_ride";
+  else if(ride)potion="ride";
+  else if(fly)potion="fly";
+ }
+ if(c==="MFR"||c==="NFR"||c==="FR")potion="fly_ride";
+ else if(c==="MR"||c==="NR"||c==="R")potion="ride";
+ else if(c==="MF"||c==="NF"||c==="F")potion="fly";
  return {age,potion};
 }
-function normElve(v){return String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
 function elveRaw(p,v){const x=elveVariant(v),values=p?.values||{},raw=values?.[x.age]?.[x.potion]??(x.potion==="nopotion"?(values?.[x.age]?.base??p?.value):null);if(raw===null||raw===undefined||raw==="")return null;const n=Number(raw);return Number.isFinite(n)&&n>0?n:null;}
 function elveMarkup(v){if(v<40)return .60;if(v<100)return .45;if(v<200)return .35;if(v<400)return .30;if(v<600)return .25;if(v<1000)return .20;return .15;}
 function elvePrice(p,v){const raw=elveRaw(p,v);return raw===null?null:Math.round(raw*(1+elveMarkup(raw))*100)/100;}
@@ -70,7 +83,7 @@ function updateElveEntry(pet,nameInput,fields,suggestions,hint){
  if(exact){
   const raw=elveRaw(exact,variationInput?.value),value=elvePrice(exact,variationInput?.value);
   suggestions.replaceChildren();suggestions.hidden=true;
-  if(value===null){hint.textContent="Pet localizado, mas sem valor disponível para esta variação. Preencha manualmente.";return;}
+  if(value===null){priceInput.value="";hint.textContent="Pet localizado, mas o Elvebredd não tem valor para esta variação. Informe o preço manualmente.";return;}
   priceInput.value=value.toFixed(2).replace(".",",");
   hint.textContent="Elvebredd: "+money(raw)+" · acréscimo "+Math.round(elveMarkup(raw)*100)+"% · preço Lucker: "+money(value);
   return;
