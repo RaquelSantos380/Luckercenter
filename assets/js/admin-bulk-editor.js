@@ -65,16 +65,13 @@ function updateElveEntry(pet,nameInput,fields,suggestions,hint){
  const variationInput=fields.querySelector('[data-variation-id="'+pet.id+'"]'),priceInput=fields.querySelector('[data-price-id="'+pet.id+'"]');
  if(category!=="pets"){suggestions.hidden=true;hint.textContent="Elvebredd automático é aplicado somente a pets; esta categoria mantém preço manual.";return;}
  if(!elvebreddList.length){hint.textContent="Carregando valores atualizados do Elvebredd...";return;}
- let typed=nameInput.value.trim();
- const words=normElve(typed).split(" ").filter(Boolean),variationWords=["mega","neon","normal","nfr","mfr","mr","nr","fr","fly","ride","voador","montavel"];
- const found=words.filter(w=>variationWords.includes(w));
- if(found.length){let age="",potion="";if(found.includes("mfr")){age="M";potion="FR";}else if(found.includes("nfr")){age="N";potion="FR";}else if(found.includes("mr")){age="M";potion="R";}else if(found.includes("nr")){age="N";potion="R";}else{if(found.includes("mega"))age="M";else if(found.includes("neon"))age="N";if(found.includes("fr")||(found.includes("fly")&&found.includes("ride")))potion="FR";else if(found.includes("ride")||found.includes("montavel"))potion="R";else if(found.includes("fly")||found.includes("voador"))potion="F";}variationInput.value=age+potion;typed=words.filter(w=>!variationWords.includes(w)).join(" ");nameInput.value=typed;}
+ const typed=nameInput.value.trim();
  const exact=elvebreddList.find(x=>normElve(x.name)===normElve(typed));
  if(exact){
   const raw=elveRaw(exact,variationInput?.value),value=elvePrice(exact,variationInput?.value);
   suggestions.replaceChildren();suggestions.hidden=true;
   if(value===null){hint.textContent="Pet localizado, mas sem valor disponível para esta variação. Preencha manualmente.";return;}
-  nameInput.value=exact.name;priceInput.value=value.toFixed(2).replace(".",",");
+  priceInput.value=value.toFixed(2).replace(".",",");
   hint.textContent="Elvebredd: "+money(raw)+" · acréscimo "+Math.round(elveMarkup(raw)*100)+"% · preço Lucker: "+money(value);
   return;
  }
