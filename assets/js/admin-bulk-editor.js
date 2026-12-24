@@ -49,6 +49,7 @@ function elveMatches(q,list){
 const el=(tag,cls="",txt="")=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n;};
 const money=v=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(v||0));
 const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
+function normElve(v){return norm(v).replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();}
 function getCategory(p){const v=norm(p.variation);for(const [k,a] of Object.entries(ALIASES))if(a.includes(v))return k;return "pets";}
 function visible(){const term=norm(document.querySelector("#admin-search")?.value);return records.filter(p=>getCategory(p)===category&&(!term||norm(p.name+" "+p.variation).includes(term))).sort((a,b)=>sort==="desc"?Number(b.price)-Number(a.price):Number(a.price)-Number(b.price));}
 function btn(label,cls,fn){const b=el("button",cls,label);b.type="button";b.addEventListener("click",fn);return b;}
