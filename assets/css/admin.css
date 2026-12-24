@@ -194,3 +194,18 @@
 .elve-bulk-suggestions[hidden]{display:none}
 .elve-bulk-suggestions button{min-height:34px;padding:6px 9px;text-align:left;font-size:.76rem}
 .elve-bulk-hint{grid-column:1/-1;display:block;font-size:.7rem;line-height:1.35;color:var(--muted)}
+
+
+/* Seleção por faixa ou preço exato e itens maiores na edição em massa */
+.bulk-controls .bulk-price-mode,.bulk-controls .bulk-price-filter{width:auto;min-width:145px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:.78rem}
+.bulk-controls .bulk-price-filter{width:150px}
+.bulk-controls .bulk-price-mode{max-width:170px}
+.bulk-row{min-height:78px;padding:10px;gap:12px}
+.bulk-thumb{width:62px;height:62px;flex-basis:62px}
+.bulk-details strong{font-size:.9rem}
+.bulk-details small{font-size:.76rem}
+@media(max-width:650px){
+ .bulk-controls .bulk-price-mode,.bulk-controls .bulk-price-filter{width:100%;max-width:none}
+ .bulk-row{min-height:82px}
+ .bulk-thumb{width:66px;height:66px;flex-basis:66px}
+}
