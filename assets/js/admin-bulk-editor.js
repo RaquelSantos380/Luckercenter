@@ -53,7 +53,7 @@ const toggle=btn("✎ Edição em massa","button-secondary",()=>{panel.hidden=!p
 root.querySelector(".toolbar")?.append(toggle);grid.before(panel);panel.hidden=true;
 function render(){
  const rows=visible();list.replaceChildren();count.textContent=rows.length+" item(ns) nesta categoria";
- selectVisible.textContent=rows.length&&rows.every(p=>selected.has(p.id))?"Desmarcar todos os visíveis":"Selecionar todos os visíveis";
+ selectVisible.textContent=rows.length&&rows.every(p=>selected.has(p.id))?"Desmarcar todos os visíveis":"Selecionar todos os "+rows.length+" visíveis";
  for(const pet of rows){const row=el("label","bulk-row"),check=document.createElement("input");check.type="checkbox";check.checked=selected.has(pet.id);check.addEventListener("change",()=>{check.checked?selected.add(pet.id):selected.delete(pet.id);render();});const img=el("img","bulk-thumb");img.src=pet.image_url||"";img.alt="";img.loading="lazy";if(!pet.image_url)img.hidden=true;img.addEventListener("error",()=>img.hidden=true);const details=el("span","bulk-details");details.append(el("strong","",pet.name),el("small","",(pet.variation||"Normal")+" · "+money(pet.price)+" · Estoque "+pet.quantity));row.append(check,img,details);list.append(row);}
  editButton.disabled=selected.size===0;editButton.textContent=selected.size?"Editar "+selected.size+" selecionado(s)":"Editar selecionados";
 }
