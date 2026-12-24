@@ -3,7 +3,7 @@ const root=document.querySelector("#inventory-view"),grid=document.querySelector
 if(!root||!grid||!supabase)throw new Error("Painel de inventário indisponível.");
 const CATEGORIES=[["pets","🐾 Pets"],["B","🧸 Brinquedos"],["P","👕 Roupas"],["V","🚗 Veículos"],["G","✨ Figurinhas"],["C","🍎 Comidas"],["S","🛒 Carrinhos"]];
 const ALIASES={B:["b","brinquedo","brinquedos","toy","toys"],P:["p","roupa","roupas","clothing","wear"],V:["v","veiculo","veiculos","vehicle","vehicles"],G:["g","figurinha","figurinhas","sticker","stickers"],C:["c","comida","comidas","food","foods"],S:["s","carrinho","carrinhos","stroller","strollers"]};
-let records=[],selected=new Set(),category="pets",sort="desc",loading=false;
+let records=[],selected=new Set(),batchPending=new Set(),batchProcessed=new Set(),category="pets",sort="desc",loading=false;
 const ELVEBREDD_API="https://elvebredd-value-api.vercel.app";
 const ELVEBREDD_BACKUP="https://raw.githubusercontent.com/Ricky-Koe-1776/elvebredd-value-api/main/data/values.json";
 let elvebreddPromise=null,elvebreddList=[];
@@ -58,6 +58,8 @@ const panel=el("section","bulk-manager"),heading=el("div","bulk-heading"),title=
 title.append(el("p","eyebrow","FERRAMENTA DE ESTOQUE"),el("h2","","Edição em massa"));heading.append(title,btn("Atualizar","button-secondary",load));
 const tabs=el("div","bulk-category-tabs"),controls=el("div","bulk-controls"),count=el("p","muted","Carregando..."),list=el("div","bulk-list");
 const selectVisible=btn("Selecionar todos os visíveis","button-secondary",()=>{const rows=visible();if(rows.length&&rows.every(p=>selected.has(p.id)))rows.forEach(p=>selected.delete(p.id));else rows.forEach(p=>selected.add(p.id));render();});
+const batchButtons=[25,50,100,150,200].map(n=>btn("Selecionar "+n+" unidades","button-secondary",()=>{const available=visible().filter(p=>!batchProcessed.has(p.id)&&!selected.has(p.id));const chosen=available.slice(0,n);chosen.forEach(p=>{selected.add(p.id);batchPending.add(p.id);});render();count.textContent=chosen.length+" unidade(s) adicionada(s) ao lote de "+n+". "+(available.length-chosen.length)+" ainda disponíveis para próximos lotes."; }));
+const resetBatches=btn("Reiniciar lotes","button-secondary",()=>{batchProcessed.clear();batchPending.clear();selected.clear();render();count.textContent="Lotes reiniciados. Os itens podem ser selecionados novamente.";});
 const priceMode=document.createElement("select");priceMode.className="bulk-price-mode";priceMode.setAttribute("aria-label","Critério de preço");for(const [v,t] of [["above","Selecionar pets acima de"],["below","Selecionar pets abaixo de"],["exact","Selecionar valor específico"]]){const o=document.createElement("option");o.value=v;o.textContent=t;priceMode.append(o);}
 const priceFilter=document.createElement("input");priceFilter.className="bulk-price-filter";priceFilter.inputMode="decimal";priceFilter.placeholder="Digite o preço (R$)";priceFilter.setAttribute("aria-label","Preço para selecionar");
 const selectByPrice=btn("Selecionar por preço","button-secondary",()=>{const raw=priceFilter.value.trim().replace(/\\s/g,"").replace(",","."),target=Number(raw);if(!raw||!Number.isFinite(target)||target<0){count.textContent="Digite um preço válido para selecionar.";priceFilter.focus();return;}const matches=visible().filter(p=>priceMode.value==="exact"?Math.abs(Number(p.price)-target)<0.005:priceMode.value==="below"?Number(p.price)<target:Number(p.price)>target);if(!matches.length){count.textContent="Nenhum item nesta categoria corresponde a esse preço.";return;}matches.forEach(p=>selected.add(p.id));render();count.textContent=matches.length+" pet(s) selecionado(s): "+(priceMode.value==="exact"?"valor exato ":priceMode.value==="below"?"abaixo de ":"acima de ")+money(target)+".";});
@@ -65,13 +67,13 @@ const sortButton=btn("Maior preço ↓","button-secondary",()=>{sort=sort==="des
 const editButton=btn("Editar selecionados","",openEditor);editButton.disabled=true;
 for(const [value,label] of CATEGORIES)tabs.append(btn(label,"bulk-category"+(value===category?" active":""),()=>{category=value;renderTabs();render();}));
 function renderTabs(){[...tabs.children].forEach((b,i)=>b.classList.toggle("active",CATEGORIES[i][0]===category));}
-controls.append(selectVisible,priceMode,priceFilter,selectByPrice,count,sortButton,editButton);panel.append(heading,tabs,controls,list);
+controls.append(selectVisible,...batchButtons,resetBatches,priceMode,priceFilter,selectByPrice,count,sortButton,editButton);panel.append(heading,tabs,controls,list);
 const toggle=btn("✎ Edição em massa","button-secondary",()=>{panel.hidden=!panel.hidden;if(!panel.hidden){load();panel.scrollIntoView({behavior:"smooth",block:"start"});}});
 root.querySelector(".toolbar")?.append(toggle);grid.before(panel);panel.hidden=true;
 function render(){
  const rows=visible();list.replaceChildren();count.textContent=rows.length+" item(ns) nesta categoria";
  selectVisible.textContent=rows.length&&rows.every(p=>selected.has(p.id))?"Desmarcar todos os visíveis":"Selecionar todos os "+rows.length+" visíveis";
- for(const pet of rows){const row=el("label","bulk-row"),check=document.createElement("input");check.type="checkbox";check.checked=selected.has(pet.id);check.addEventListener("change",()=>{check.checked?selected.add(pet.id):selected.delete(pet.id);render();});const img=el("img","bulk-thumb");img.src=pet.image_url||"";img.alt="";img.loading="lazy";if(!pet.image_url)img.hidden=true;img.addEventListener("error",()=>img.hidden=true);const details=el("span","bulk-details");details.append(el("strong","",pet.name),el("small","",(pet.variation||"Normal")+" · "+money(pet.price)+" · Estoque "+pet.quantity));row.append(check,img,details);list.append(row);}
+ for(const pet of rows){const row=el("label","bulk-row"),check=document.createElement("input");check.type="checkbox";check.checked=selected.has(pet.id);check.addEventListener("change",()=>{if(check.checked)selected.add(pet.id);else{selected.delete(pet.id);batchPending.delete(pet.id);}render();});const img=el("img","bulk-thumb");img.src=pet.image_url||"";img.alt="";img.loading="lazy";if(!pet.image_url)img.hidden=true;img.addEventListener("error",()=>img.hidden=true);const details=el("span","bulk-details");details.append(el("strong","",pet.name),el("small","",(pet.variation||"Normal")+" · "+money(pet.price)+" · Estoque "+pet.quantity));row.append(check,img,details);list.append(row);}
  editButton.disabled=selected.size===0;editButton.textContent=selected.size?"Editar "+selected.size+" selecionado(s)":"Editar selecionados";
 }
 function updateElveEntry(pet,nameInput,fields,suggestions,hint){
@@ -112,7 +114,7 @@ function openEditor(){
  form.addEventListener("submit",async e=>{e.preventDefault();if(loading)return;const updates=[];
   for(const pet of chosen){const name=form.querySelector('[data-name-id="'+pet.id+'"]').value.trim(),variation=form.querySelector('[data-variation-id="'+pet.id+'"]').value.trim(),price=Number(form.querySelector('[data-price-id="'+pet.id+'"]').value.trim().replace(/\s/g,"").replace(",","."));if(!name||!Number.isFinite(price)||price<0){hint.textContent="Confira os nomes e preços. Nada foi salvo.";return;}updates.push({pet,name,variation,price});}
   loading=true;save.disabled=true;save.textContent="Salvando...";
-  try{for(const x of updates){const {error}=await supabase.from("pets").update({name:x.name,variation:x.variation,price:x.price}).eq("id",x.pet.id);if(error)throw new Error(x.pet.name+": "+error.message);}overlay.remove();selected.clear();await load();setStatus("Edição em massa salva como rascunho. Clique em Salvar e publicar para atualizar o catálogo.");}
+  try{for(const x of updates){const {error}=await supabase.from("pets").update({name:x.name,variation:x.variation,price:x.price}).eq("id",x.pet.id);if(error)throw new Error(x.pet.name+": "+error.message);}batchPending.forEach(id=>{if(chosen.some(x=>x.pet.id===id))batchProcessed.add(id);});batchPending.clear();overlay.remove();selected.clear();await load();setStatus("Edição em massa salva como rascunho. Os itens deste lote foram concluídos; selecione o próximo lote para aplicar outro preço. Clique em Salvar e publicar para atualizar o catálogo.");}
   catch(error){hint.textContent="Falha ao salvar: "+error.message;save.disabled=false;save.textContent="Tentar novamente";}finally{loading=false;}
  });
  box.append(form,hint);overlay.append(box);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.append(overlay);
