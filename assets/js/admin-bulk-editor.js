@@ -48,7 +48,7 @@ const sortButton=btn("Maior preço ↓","button-secondary",()=>{sort=sort==="des
 const editButton=btn("Editar selecionados","",openEditor);editButton.disabled=true;
 for(const [value,label] of CATEGORIES)tabs.append(btn(label,"bulk-category"+(value===category?" active":""),()=>{category=value;renderTabs();render();}));
 function renderTabs(){[...tabs.children].forEach((b,i)=>b.classList.toggle("active",CATEGORIES[i][0]===category));}
-controls.append(selectVisible,count,sortButton);panel.append(heading,tabs,controls,list,editButton);
+controls.append(selectVisible,count,sortButton,editButton);panel.append(heading,tabs,controls,list);
 const toggle=btn("✎ Edição em massa","button-secondary",()=>{panel.hidden=!panel.hidden;if(!panel.hidden){load();panel.scrollIntoView({behavior:"smooth",block:"start"});}});
 root.querySelector(".toolbar")?.append(toggle);grid.before(panel);panel.hidden=true;
 function render(){
