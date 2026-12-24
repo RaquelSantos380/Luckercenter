@@ -58,18 +58,32 @@ const panel=el("section","bulk-manager"),heading=el("div","bulk-heading"),title=
 title.append(el("p","eyebrow","FERRAMENTA DE ESTOQUE"),el("h2","","Edição em massa"));heading.append(title,btn("Atualizar","button-secondary",load));
 const tabs=el("div","bulk-category-tabs"),controls=el("div","bulk-controls"),count=el("p","muted","Carregando..."),list=el("div","bulk-list");
 const selectVisible=btn("Selecionar todos os visíveis","button-secondary",()=>{const rows=visible();if(rows.length&&rows.every(p=>selected.has(p.id)))rows.forEach(p=>selected.delete(p.id));else rows.forEach(p=>selected.add(p.id));render();});
-const batchButtons=[25,50,100,150,200].map(n=>btn("Selecionar "+n+" unidades","button-secondary",()=>{const available=visible().filter(p=>!batchProcessed.has(p.id)&&!selected.has(p.id));const chosen=available.slice(0,n);chosen.forEach(p=>{selected.add(p.id);batchPending.add(p.id);});render();count.textContent=chosen.length+" unidade(s) adicionada(s) ao lote de "+n+". "+(available.length-chosen.length)+" ainda disponíveis para próximos lotes."; }));
+function priceFilteredRows(){
+ const raw=priceFilter.value.trim().replace(/\\s/g,"").replace(",",".");
+ if(!raw)return visible();
+ const target=Number(raw);
+ if(!Number.isFinite(target)||target<0)return [];
+ return visible().filter(p=>{const price=Number(p.price??0);return priceMode.value==="exact"?Math.abs(price-target)<0.005:priceMode.value==="below"?price<target:price>target;});
+}
+const batchButtons=[25,50,100,150,200].map(n=>btn("Selecionar "+n,"button-secondary",()=>{
+ const pool=priceFilteredRows();
+ if(priceFilter.value.trim()&&!pool.length){count.textContent="Nenhum item corresponde ao preço informado. Confira o critério e o valor.";return;}
+ const available=pool.filter(p=>!batchProcessed.has(p.id)&&!selected.has(p.id));
+ const chosen=available.slice(0,n);
+ chosen.forEach(p=>{selected.add(p.id);batchPending.add(p.id);});
+ render();count.textContent=chosen.length+" item(ns) selecionado(s) para este lote de "+n+"."+(priceFilter.value.trim()?" Filtro de preço aplicado.":"");
+}));
 const resetBatches=btn("Reiniciar lotes","button-secondary",()=>{batchProcessed.clear();batchPending.clear();selected.clear();render();count.textContent="Lotes reiniciados. Os itens podem ser selecionados novamente.";});
-const priceMode=document.createElement("select");priceMode.className="bulk-price-mode";priceMode.setAttribute("aria-label","Critério de preço");for(const [v,t] of [["above","Selecionar pets acima de"],["below","Selecionar pets abaixo de"],["exact","Selecionar valor específico"]]){const o=document.createElement("option");o.value=v;o.textContent=t;priceMode.append(o);}
+const priceMode=document.createElement("select");priceMode.className="bulk-price-mode";priceMode.setAttribute("aria-label","Critério de preço");for(const [v,t] of [["exact","Preço específico"],["above","Preço acima de"],["below","Preço abaixo de"]]){const o=document.createElement("option");o.value=v;o.textContent=t;priceMode.append(o);}
 const priceFilter=document.createElement("input");priceFilter.className="bulk-price-filter";priceFilter.inputMode="decimal";priceFilter.placeholder="Digite o preço (R$)";priceFilter.setAttribute("aria-label","Preço para selecionar");
 const selectByPrice=btn("Selecionar por preço","button-secondary",()=>{const raw=priceFilter.value.trim().replace(/\\s/g,"").replace(",","."),target=Number(raw);if(!raw||!Number.isFinite(target)||target<0){count.textContent="Digite um preço válido para selecionar.";priceFilter.focus();return;}const matches=visible().filter(p=>priceMode.value==="exact"?Math.abs(Number(p.price)-target)<0.005:priceMode.value==="below"?Number(p.price)<target:Number(p.price)>target);if(!matches.length){count.textContent="Nenhum item nesta categoria corresponde a esse preço.";return;}matches.forEach(p=>selected.add(p.id));render();count.textContent=matches.length+" pet(s) selecionado(s): "+(priceMode.value==="exact"?"valor exato ":priceMode.value==="below"?"abaixo de ":"acima de ")+money(target)+".";});
-const quickToggle=btn("＋ Seleção rápida","button-secondary",()=>{quickPanel.hidden=!quickPanel.hidden;quickToggle.textContent=quickPanel.hidden?"＋ Seleção rápida":"− Fechar seleção rápida";});
+const quickToggle=btn("＋ Seleção rápida","button-secondary",()=>{quickPanel.hidden=!quickPanel.hidden;quickToggle.textContent=quickPanel.hidden?"＋ Seleção rápida":"− Fechar seleção rápida";});quickToggle.classList.add("bulk-quick-toggle");
 const quickPanel=el("div","bulk-quick-panel");quickPanel.hidden=true;
 const sortButton=btn("Maior preço ↓","button-secondary",()=>{sort=sort==="desc"?"asc":"desc";sortButton.textContent=sort==="desc"?"Maior preço ↓":"Menor preço ↑";render();});
 const editButton=btn("Editar selecionados","",openEditor);editButton.disabled=true;
-for(const [value,label] of CATEGORIES)tabs.append(btn(label,"bulk-category"+(value===category?" active":""),()=>{category=value;renderTabs();render();}));
+for(const [value,label] of CATEGORIES)tabs.append(btn(label,"bulk-category"+(value===category?" active":""),()=>{category=value;renderTabs();render();}));tabs.append(quickToggle);
 function renderTabs(){[...tabs.children].forEach((b,i)=>b.classList.toggle("active",CATEGORIES[i][0]===category));}
-quickPanel.append(selectVisible,...batchButtons,resetBatches,priceMode,priceFilter,selectByPrice);controls.append(quickToggle,count,sortButton,editButton);panel.append(heading,tabs,controls,quickPanel,list);
+quickPanel.append(selectVisible,...batchButtons,resetBatches,priceMode,priceFilter,selectByPrice);controls.append(count,sortButton,editButton);panel.append(heading,tabs,controls,quickPanel,list);
 const toggle=btn("✎ Edição em massa","button-secondary",()=>{panel.hidden=!panel.hidden;if(!panel.hidden){load();panel.scrollIntoView({behavior:"smooth",block:"start"});}});
 root.querySelector(".toolbar")?.append(toggle);grid.before(panel);panel.hidden=true;
 function render(){
