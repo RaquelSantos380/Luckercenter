@@ -63,11 +63,13 @@ const resetBatches=btn("Reiniciar lotes","button-secondary",()=>{batchProcessed.
 const priceMode=document.createElement("select");priceMode.className="bulk-price-mode";priceMode.setAttribute("aria-label","Critério de preço");for(const [v,t] of [["above","Selecionar pets acima de"],["below","Selecionar pets abaixo de"],["exact","Selecionar valor específico"]]){const o=document.createElement("option");o.value=v;o.textContent=t;priceMode.append(o);}
 const priceFilter=document.createElement("input");priceFilter.className="bulk-price-filter";priceFilter.inputMode="decimal";priceFilter.placeholder="Digite o preço (R$)";priceFilter.setAttribute("aria-label","Preço para selecionar");
 const selectByPrice=btn("Selecionar por preço","button-secondary",()=>{const raw=priceFilter.value.trim().replace(/\\s/g,"").replace(",","."),target=Number(raw);if(!raw||!Number.isFinite(target)||target<0){count.textContent="Digite um preço válido para selecionar.";priceFilter.focus();return;}const matches=visible().filter(p=>priceMode.value==="exact"?Math.abs(Number(p.price)-target)<0.005:priceMode.value==="below"?Number(p.price)<target:Number(p.price)>target);if(!matches.length){count.textContent="Nenhum item nesta categoria corresponde a esse preço.";return;}matches.forEach(p=>selected.add(p.id));render();count.textContent=matches.length+" pet(s) selecionado(s): "+(priceMode.value==="exact"?"valor exato ":priceMode.value==="below"?"abaixo de ":"acima de ")+money(target)+".";});
+const quickToggle=btn("＋ Seleção rápida","button-secondary",()=>{quickPanel.hidden=!quickPanel.hidden;quickToggle.textContent=quickPanel.hidden?"＋ Seleção rápida":"− Fechar seleção rápida";});
+const quickPanel=el("div","bulk-quick-panel");quickPanel.hidden=true;
 const sortButton=btn("Maior preço ↓","button-secondary",()=>{sort=sort==="desc"?"asc":"desc";sortButton.textContent=sort==="desc"?"Maior preço ↓":"Menor preço ↑";render();});
 const editButton=btn("Editar selecionados","",openEditor);editButton.disabled=true;
 for(const [value,label] of CATEGORIES)tabs.append(btn(label,"bulk-category"+(value===category?" active":""),()=>{category=value;renderTabs();render();}));
 function renderTabs(){[...tabs.children].forEach((b,i)=>b.classList.toggle("active",CATEGORIES[i][0]===category));}
-controls.append(selectVisible,...batchButtons,resetBatches,priceMode,priceFilter,selectByPrice,count,sortButton,editButton);panel.append(heading,tabs,controls,list);
+quickPanel.append(selectVisible,...batchButtons,resetBatches,priceMode,priceFilter,selectByPrice);controls.append(quickToggle,count,sortButton,editButton);panel.append(heading,tabs,controls,quickPanel,list);
 const toggle=btn("✎ Edição em massa","button-secondary",()=>{panel.hidden=!panel.hidden;if(!panel.hidden){load();panel.scrollIntoView({behavior:"smooth",block:"start"});}});
 root.querySelector(".toolbar")?.append(toggle);grid.before(panel);panel.hidden=true;
 function render(){
