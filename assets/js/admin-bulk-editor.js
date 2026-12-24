@@ -4,6 +4,35 @@ if(!root||!grid||!supabase)throw new Error("Painel de inventário indisponível.
 const CATEGORIES=[["pets","🐾 Pets"],["B","🧸 Brinquedos"],["P","👕 Roupas"],["V","🚗 Veículos"],["G","✨ Figurinhas"],["C","🍎 Comidas"],["S","🛒 Carrinhos"]];
 const ALIASES={B:["b","brinquedo","brinquedos","toy","toys"],P:["p","roupa","roupas","clothing","wear"],V:["v","veiculo","veiculos","vehicle","vehicles"],G:["g","figurinha","figurinhas","sticker","stickers"],C:["c","comida","comidas","food","foods"],S:["s","carrinho","carrinhos","stroller","strollers"]};
 let records=[],selected=new Set(),category="pets",sort="desc",loading=false;
+const ELVEBREDD_API="https://elvebredd-value-api.vercel.app";
+const ELVEBREDD_BACKUP="https://raw.githubusercontent.com/Ricky-Koe-1776/elvebredd-value-api/main/data/values.json";
+let elvebreddPromise=null,elvebreddList=[];
+async function loadElvebredd(){
+ if(!elvebreddPromise)elvebreddPromise=(async()=>{
+  let apiError;
+  try{const r=await fetch(ELVEBREDD_API+"/api/pets");if(!r.ok)throw new Error("API HTTP "+r.status);const d=await r.json();const list=Array.isArray(d)?d:d.items;if(!Array.isArray(list))throw new Error("Resposta inesperada");return {list,source:"API"};}
+  catch(e){apiError=e;}
+  try{const r=await fetch(ELVEBREDD_BACKUP,{cache:"no-store"});if(!r.ok)throw new Error("Backup HTTP "+r.status);const d=await r.json();if(!Array.isArray(d.items))throw new Error("Backup inválido");return {list:d.items,source:"backup"};}
+  catch(e){elvebreddPromise=null;throw new Error("Elvebredd indisponível. "+(apiError?.message||"API")+"; "+e.message);}
+ })();
+ return elvebreddPromise;
+}
+function elveVariant(v){
+ const c=String(v||"").trim().toUpperCase().replace(/\\s+/g,"");
+ let age="default",potion="nopotion";
+ if(c.startsWith("M"))age="mega";else if(c.startsWith("N"))age="neon";
+ if(c.includes("FR"))potion="fly_ride";else if(c.endsWith("R"))potion="ride";else if(c.endsWith("F"))potion="fly";
+ return {age,potion};
+}
+function normElve(v){return String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();}
+function elveRaw(p,v){const x=elveVariant(v),values=p?.values||{},raw=values?.[x.age]?.[x.potion]??(x.potion==="nopotion"?(values?.[x.age]?.base??p?.value):null);if(raw===null||raw===undefined||raw==="")return null;const n=Number(raw);return Number.isFinite(n)&&n>0?n:null;}
+function elveMarkup(v){if(v<40)return .60;if(v<100)return .45;if(v<200)return .35;if(v<400)return .30;if(v<600)return .25;if(v<1000)return .20;return .15;}
+function elvePrice(p,v){const raw=elveRaw(p,v);return raw===null?null:Math.round(raw*(1+elveMarkup(raw))*100)/100;}
+function elveMatches(q,list){
+ const query=normElve(q);if(query.length<2)return [];
+ const distance=(a,b)=>{const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const old=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=old;}}return row[b.length];};
+ return list.map(p=>{const name=normElve(p.name);if(!name)return null;let score=name===query?1:name.startsWith(query)?.96:name.includes(query)?.9:1-distance(query,name)/Math.max(query.length,name.length);if(name.split(" ").some(w=>w.startsWith(query)))score=Math.max(score,.82);return {p,score};}).filter(x=>x&&x.score>=.48).sort((a,b)=>b.score-a.score).slice(0,5).map(x=>x.p);
+}
 const el=(tag,cls="",txt="")=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n;};
 const money=v=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(v||0));
 const norm=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
@@ -28,6 +57,24 @@ function render(){
  for(const pet of rows){const row=el("label","bulk-row"),check=document.createElement("input");check.type="checkbox";check.checked=selected.has(pet.id);check.addEventListener("change",()=>{check.checked?selected.add(pet.id):selected.delete(pet.id);render();});const img=el("img","bulk-thumb");img.src=pet.image_url||"";img.alt="";img.loading="lazy";if(!pet.image_url)img.hidden=true;img.addEventListener("error",()=>img.hidden=true);const details=el("span","bulk-details");details.append(el("strong","",pet.name),el("small","",(pet.variation||"Normal")+" · "+money(pet.price)+" · Estoque "+pet.quantity));row.append(check,img,details);list.append(row);}
  editButton.disabled=selected.size===0;editButton.textContent=selected.size?"Editar "+selected.size+" selecionado(s)":"Editar selecionados";
 }
+function updateElveEntry(pet,nameInput,fields,suggestions,hint){
+ if(!nameInput||!suggestions||!hint)return;
+ const variationInput=fields.querySelector('[data-variation-id="'+pet.id+'"]'),priceInput=fields.querySelector('[data-price-id="'+pet.id+'"]');
+ if(category!=="pets"){suggestions.hidden=true;hint.textContent="Elvebredd automático é aplicado somente a pets; esta categoria mantém preço manual.";return;}
+ if(!elvebreddList.length){hint.textContent="Carregando valores atualizados do Elvebredd...";return;}
+ const typed=nameInput.value.trim(),exact=elvebreddList.find(x=>normElve(x.name)===normElve(typed));
+ if(exact&&exact.type==="pets"){
+  const raw=elveRaw(exact,variationInput?.value),value=elvePrice(exact,variationInput?.value);
+  suggestions.replaceChildren();suggestions.hidden=true;
+  if(value===null){hint.textContent="Pet localizado, mas sem valor disponível para esta variação. Preencha manualmente.";return;}
+  nameInput.value=exact.name;priceInput.value=value.toFixed(2).replace(".",",");
+  hint.textContent="Elvebredd: "+money(raw)+" · acréscimo "+Math.round(elveMarkup(raw)*100)+"% · preço Lucker: "+money(value);
+  return;
+ }
+ const matches=elveMatches(typed,elvebreddList.filter(x=>x.type==="pets"));suggestions.replaceChildren();
+ matches.forEach(p=>{const b=btn(p.name,"button-secondary",()=>{nameInput.value=p.name;updateElveEntry(p,nameInput,fields,suggestions,hint);});b.style.width="100%";suggestions.append(b);});
+ suggestions.hidden=!matches.length;hint.textContent=matches.length?"Sugestões encontradas no Elvebredd. Escolha o nome correto para calcular o preço.":"Digite o nome em inglês ou tente outra escrita.";
+}
 function openEditor(){
  const chosen=records.filter(p=>selected.has(p.id));if(!chosen.length)return;
  const overlay=el("div","editor-overlay");overlay.id="bulk-editor";const box=el("section","editor-panel bulk-editor-panel");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");
@@ -38,7 +85,8 @@ function openEditor(){
  shared.append(sharedLabel,apply,sharedHint);box.append(shared);
  const form=document.createElement("form");form.className="bulk-edit-form";
  for(const pet of chosen){const item=el("article","bulk-edit-item"),top=el("div","bulk-edit-top"),image=el("img","bulk-thumb");image.src=pet.image_url||"";image.alt="";if(!pet.image_url)image.hidden=true;top.append(image,el("strong","",pet.name));item.append(top);const fields=el("div","bulk-edit-fields");
-  for(const [labelText,key,value] of [["Nome","name",pet.name],["Variação","variation",pet.variation||"Normal"],["Preço (R$)","price",String(pet.price).replace(".",",")]]){const label=el("label","",labelText),input=document.createElement("input");input.value=value;input.required=true;input.dataset[key+"Id"]=pet.id;input.name=key+"_"+pet.id;if(key==="price")input.inputMode="decimal";label.append(input);fields.append(label);}
+  for(const [labelText,key,value] of [["Nome (nome do Elvebredd)","name",pet.name],["Variação","variation",pet.variation||"Normal"],["Preço (R$)","price",String(pet.price).replace(".",",")]]){const label=el("label","",labelText),input=document.createElement("input");input.value=value;input.required=true;input.dataset[key+"Id"]=pet.id;input.name=key+"_"+pet.id;if(key==="price")input.inputMode="decimal";label.append(input);fields.append(label);if(key==="name"){const suggestions=el("div","elve-bulk-suggestions");suggestions.hidden=true;const hint=el("small","muted","");hint.style.gridColumn="1/-1";fields.append(suggestions,hint);input.addEventListener("input",()=>updateElveEntry(pet,input,fields,suggestions,hint));input.addEventListener("change",()=>updateElveEntry(pet,input,fields,suggestions,hint));}if(key==="variation")input.addEventListener("input",()=>updateElveEntry(pet,fields.querySelector('[data-name-id="'+pet.id+'"]'),fields,fields.querySelector(".elve-bulk-suggestions"),fields.querySelector(".elve-bulk-hint"))); }
+  const nameHint=fields.querySelector(".elve-bulk-suggestions");if(nameHint){const hint=el("small","muted","");hint.className="elve-bulk-hint";hint.style.gridColumn="1/-1";fields.append(hint);updateElveEntry(pet,fields.querySelector('[data-name-id="'+pet.id+'"]'),fields,nameHint,hint);}
   item.append(fields);form.append(item);
  }
  const actions=el("div","editor-actions"),cancel=btn("Voltar","button-secondary",()=>overlay.remove()),save=el("button","","Salvar alterações");save.type="submit";actions.append(cancel,save);form.append(actions);
@@ -51,7 +99,7 @@ function openEditor(){
  });
  box.append(form,hint);overlay.append(box);overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});document.body.append(overlay);
 }
-async function load(){if(loading)return;loading=true;count.textContent="Carregando inventário...";try{const {data,error}=await supabase.from("pets").select("*").eq("archived",false).order("name");if(error)throw error;records=data||[];selected=new Set([...selected].filter(id=>records.some(p=>p.id===id)));render();}catch(error){count.textContent="Não foi possível carregar: "+error.message;}finally{loading=false;}}
+async function load(){if(!elvebreddList.length){loadElvebredd().then(r=>{elvebreddList=(r.list||[]).filter(x=>x&&x.name);}).catch(e=>console.warn("Elvebredd:",e.message));}if(loading)return;loading=true;count.textContent="Carregando inventário...";try{const {data,error}=await supabase.from("pets").select("*").eq("archived",false).order("name");if(error)throw error;records=data||[];selected=new Set([...selected].filter(id=>records.some(p=>p.id===id)));render();}catch(error){count.textContent="Não foi possível carregar: "+error.message;}finally{loading=false;}}
 document.querySelector("#admin-search")?.addEventListener("input",render);
 supabase.auth.getSession().then(async({data})=>{const user=data?.session?.user;if(user){const {data:admin}=await supabase.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();if(admin)load();}});
 supabase.auth.onAuthStateChange((_event,session)=>{if(session?.user)load();else{records=[];selected.clear();render();}});
