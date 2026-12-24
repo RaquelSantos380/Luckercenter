@@ -209,3 +209,11 @@
  .bulk-row{min-height:82px}
  .bulk-thumb{width:66px;height:66px;flex-basis:66px}
 }
+
+/* Seleção rápida integrada à barra de categorias */
+.bulk-quick-toggle{min-height:38px;padding:7px 12px;border:1px dashed var(--green);background:#fffdf8;color:var(--dark);font-size:.78rem;white-space:nowrap}
+.bulk-quick-toggle:hover{background:var(--soft);color:var(--dark)}
+.bulk-quick-panel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf8}
+.bulk-quick-panel button{min-height:38px;font-size:.78rem}
+.bulk-quick-panel .bulk-price-mode,.bulk-quick-panel .bulk-price-filter{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:.78rem}
+@media(max-width:650px){.bulk-quick-panel>*{flex:1 1 100%;width:100%;max-width:none}.bulk-quick-panel button{flex:1 1 calc(50% - 8px)}}
