@@ -31,7 +31,7 @@ function elvePrice(p,v){const raw=elveRaw(p,v);return raw===null?null:Math.round
 function elveMatches(q,list){
  const query=normElve(q);if(query.length<2)return [];
  const distance=(a,b)=>{const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const old=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=old;}}return row[b.length];};
- return list.map(p=>{const name=normElve(p.name);if(!name)return null;let score=name===query?1:name.startsWith(query)?.96:name.includes(query)?.9:1-distance(query,name)/Math.max(query.length,name.length);if(name.split(" ").some(w=>w.startsWith(query)))score=Math.max(score,.82);return {p,score};}).filter(x=>x&&x.score>=.48).sort((a,b)=>b.score-a.score).slice(0,5).map(x=>x.p);
+ return list.map(p=>{const name=normElve(p.name);if(!name)return null;let score=name===query?1:(name.startsWith(query)?0.96:(name.includes(query)?0.9:1-distance(query,name)/Math.max(query.length,name.length)));if(name.split(" ").some(w=>w.startsWith(query)))score=Math.max(score,.82);return {p,score};}).filter(x=>x&&x.score>=.48).sort((a,b)=>b.score-a.score).slice(0,5).map(x=>x.p);
 }
 const el=(tag,cls="",txt="")=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;return n;};
 const money=v=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(v||0));
@@ -48,7 +48,7 @@ const sortButton=btn("Maior preço ↓","button-secondary",()=>{sort=sort==="des
 const editButton=btn("Editar selecionados","",openEditor);editButton.disabled=true;
 for(const [value,label] of CATEGORIES)tabs.append(btn(label,"bulk-category"+(value===category?" active":""),()=>{category=value;renderTabs();render();}));
 function renderTabs(){[...tabs.children].forEach((b,i)=>b.classList.toggle("active",CATEGORIES[i][0]===category));}
-controls.append(count,sortButton,selectVisible);panel.append(heading,tabs,controls,list,editButton);
+controls.append(selectVisible,count,sortButton);panel.append(heading,tabs,controls,list,editButton);
 const toggle=btn("✎ Edição em massa","button-secondary",()=>{panel.hidden=!panel.hidden;if(!panel.hidden){load();panel.scrollIntoView({behavior:"smooth",block:"start"});}});
 root.querySelector(".toolbar")?.append(toggle);grid.before(panel);panel.hidden=true;
 function render(){
@@ -62,7 +62,11 @@ function updateElveEntry(pet,nameInput,fields,suggestions,hint){
  const variationInput=fields.querySelector('[data-variation-id="'+pet.id+'"]'),priceInput=fields.querySelector('[data-price-id="'+pet.id+'"]');
  if(category!=="pets"){suggestions.hidden=true;hint.textContent="Elvebredd automático é aplicado somente a pets; esta categoria mantém preço manual.";return;}
  if(!elvebreddList.length){hint.textContent="Carregando valores atualizados do Elvebredd...";return;}
- const typed=nameInput.value.trim(),exact=elvebreddList.find(x=>normElve(x.name)===normElve(typed));
+ let typed=nameInput.value.trim();
+ const words=normElve(typed).split(" ").filter(Boolean),variationWords=["mega","neon","normal","nfr","mfr","mr","nr","fr","fly","ride","voador","montavel"];
+ const found=words.filter(w=>variationWords.includes(w));
+ if(found.length){let code="";const joined=found.join(" ");if(joined.includes("mega")||found.includes("mfr")||found.includes("mr"))code=found.includes("mfr")?"MFR":(found.includes("mr")?"MR":"M");else if(found.includes("nfr"))code="NFR";else if(found.includes("nr"))code="NR";else if(found.includes("fr")||(found.includes("fly")&&found.includes("ride")))code="FR";else if(found.includes("neon"))code="N";else if(found.includes("ride")||found.includes("montavel"))code="R";else if(found.includes("fly")||found.includes("voador"))code="F";else if(found.includes("normal"))code="Normal";if(code)variationInput.value=code;typed=words.filter(w=>!variationWords.includes(w)).join(" ");nameInput.value=typed;}
+ const exact=elvebreddList.find(x=>normElve(x.name)===normElve(typed));
  if(exact&&exact.type==="pets"){
   const raw=elveRaw(exact,variationInput?.value),value=elvePrice(exact,variationInput?.value);
   suggestions.replaceChildren();suggestions.hidden=true;
@@ -85,7 +89,7 @@ function openEditor(){
  shared.append(sharedLabel,apply,sharedHint);box.append(shared);
  const form=document.createElement("form");form.className="bulk-edit-form";
  for(const pet of chosen){const item=el("article","bulk-edit-item"),top=el("div","bulk-edit-top"),image=el("img","bulk-thumb");image.src=pet.image_url||"";image.alt="";if(!pet.image_url)image.hidden=true;top.append(image,el("strong","",pet.name));item.append(top);const fields=el("div","bulk-edit-fields");
-  for(const [labelText,key,value] of [["Nome (nome do Elvebredd)","name",pet.name],["Variação","variation",pet.variation||"Normal"],["Preço (R$)","price",String(pet.price).replace(".",",")]]){const label=el("label","",labelText),input=document.createElement("input");input.value=value;input.required=true;input.dataset[key+"Id"]=pet.id;input.name=key+"_"+pet.id;if(key==="price")input.inputMode="decimal";label.append(input);fields.append(label);if(key==="name"){const suggestions=el("div","elve-bulk-suggestions");suggestions.hidden=true;const hint=el("small","muted","");hint.style.gridColumn="1/-1";fields.append(suggestions,hint);input.addEventListener("input",()=>updateElveEntry(pet,input,fields,suggestions,hint));input.addEventListener("change",()=>updateElveEntry(pet,input,fields,suggestions,hint));}if(key==="variation")input.addEventListener("input",()=>updateElveEntry(pet,fields.querySelector('[data-name-id="'+pet.id+'"]'),fields,fields.querySelector(".elve-bulk-suggestions"),fields.querySelector(".elve-bulk-hint"))); }
+  for(const [labelText,key,value] of [["Nome (nome do Elvebredd)","name",pet.name],["Variação","variation",pet.variation||"Normal"],["Preço (R$)","price",String(pet.price).replace(".",",")]]){const label=el("label","",labelText),input=document.createElement("input");input.value=value;input.required=true;input.dataset[key+"Id"]=pet.id;input.name=key+"_"+pet.id;if(key==="price")input.inputMode="decimal";label.append(input);fields.append(label);if(key==="name"){const suggestions=el("div","elve-bulk-suggestions");suggestions.hidden=true;fields.append(suggestions);input.addEventListener("input",()=>updateElveEntry(pet,input,fields,suggestions,fields.querySelector(".elve-bulk-hint")));input.addEventListener("change",()=>updateElveEntry(pet,input,fields,suggestions,fields.querySelector(".elve-bulk-hint")));}if(key==="variation")input.addEventListener("input",()=>updateElveEntry(pet,fields.querySelector('[data-name-id="'+pet.id+'"]'),fields,fields.querySelector(".elve-bulk-suggestions"),fields.querySelector(".elve-bulk-hint"))); }
   const nameHint=fields.querySelector(".elve-bulk-suggestions");if(nameHint){const hint=el("small","muted","");hint.className="elve-bulk-hint";hint.style.gridColumn="1/-1";fields.append(hint);updateElveEntry(pet,fields.querySelector('[data-name-id="'+pet.id+'"]'),fields,nameHint,hint);}
   item.append(fields);form.append(item);
  }
