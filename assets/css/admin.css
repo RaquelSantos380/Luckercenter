@@ -238,3 +238,17 @@
 .bulk-tutorial-actions button{flex:1;min-height:48px}
 .bulk-tutorial-actions button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:520px){.bulk-tutorial-trigger{width:100%}.bulk-tutorial-card{padding:20px 17px}.bulk-tutorial-description{min-height:125px;font-size:.94rem}}
+
+
+/* Tutorial guiado com foco no botão real que a pessoa deve usar */
+.bulk-tutorial-guide{position:fixed;inset:0;z-index:1600;background:#211719a8;pointer-events:none}
+.bulk-tutorial-target{position:relative!important;z-index:1602!important;outline:3px solid #f3c969!important;outline-offset:4px!important;box-shadow:0 0 0 9999px #211719a8!important;border-radius:10px!important}
+.bulk-tutorial-coach{position:fixed;z-index:1603;width:min(370px,calc(100vw - 24px));padding:17px 18px 15px;border:2px solid #e8c77f;border-radius:18px;background:#fffdf8;color:var(--ink);box-shadow:0 14px 45px #0005;pointer-events:auto}
+.bulk-tutorial-arrow{margin-bottom:6px;color:#7b2633;font-size:1.35rem;line-height:1}
+.bulk-tutorial-coach h3{margin:0 0 8px;color:var(--dark);font-size:1.05rem;line-height:1.3}
+.bulk-tutorial-coach p{margin:0;color:var(--ink);font-size:.9rem;line-height:1.55}
+.bulk-tutorial-coach small{display:block;margin-top:11px;color:var(--muted);font-size:.72rem;font-weight:750}
+.bulk-tutorial-guide-actions{display:flex;gap:8px;margin-top:13px}
+.bulk-tutorial-guide-actions button{flex:1;min-height:42px;padding:8px 10px;font-size:.78rem}
+.bulk-tutorial-guide-actions button:first-child{flex:0 0 auto}
+@media(max-width:520px){.bulk-tutorial-coach{padding:14px}.bulk-tutorial-coach p{font-size:.84rem}.bulk-tutorial-guide-actions button{min-height:44px}}
