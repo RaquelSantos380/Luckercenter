@@ -34,7 +34,7 @@ function openGuidedTutorial(){
   {title:"10. Selecionar por preço",text:"Marca todos os itens visíveis que correspondem ao critério e ao preço digitado. Diferente dos lotes, não limita a seleção a 25, 50 ou 100.",find:()=>[...bulkPanel.querySelectorAll(".bulk-quick-panel button")].find(b=>b.textContent.includes("Selecionar por preço"))},
   {title:"11. Ordenar os preços",text:"Alterna a ordem da lista: do maior preço para o menor, ou do menor para o maior.",find:()=>[...bulkPanel.querySelectorAll(".bulk-controls button")].find(b=>/preço [↓↑]/i.test(b.textContent))},
   {title:"12. Vamos abrir um exemplo",text:"Para mostrar como é a tela de edição, vamos marcar apenas o primeiro item visível. Isso não altera nenhum preço nem salva nada.",find:()=>bulkPanel.querySelector(".bulk-row input[type=checkbox]"),click:true},
-  {title:"13. Abra os campos de edição",text:"Toque em “Editar 1 selecionado” para abrir o editor. Não vamos salvar nenhuma alteração neste tutorial.",find:()=>[...bulkPanel.querySelectorAll(".bulk-controls button")].find(b=>b.textContent.includes("Editar")),click:true},
+  {title:"13. Abra os campos de edição",text:"Toque em “Editar 1 selecionado” para abrir o editor. Não vamos salvar nenhuma alteração neste tutorial.",find:()=>[...bulkPanel.querySelectorAll(".bulk-controls button")].find(b=>b.textContent.includes("Editar")&&!b.disabled),click:true},
   {title:"14. Campo do nome",text:"Aqui fica o nome do pet. Digite o nome em inglês e escolha a sugestão correta do Elvebredd. Não há substituição automática: você confirma o nome.",find:()=>document.querySelector("#bulk-editor [data-name-id]")},
   {title:"15. Campo da variação",text:"Aqui você informa a variação, como Neon, Mega, Montável ou Voador. Se deixar em branco, o sistema considera Normal.",find:()=>document.querySelector("#bulk-editor [data-variation-id]")},
   {title:"16. Campo do preço",text:"Aqui aparece o preço calculado pelo Elvebredd com o acréscimo da Luckercenter. Confira o valor; se não houver valor disponível, você pode informar manualmente.",find:()=>document.querySelector("#bulk-editor [data-price-id]")},
@@ -75,7 +75,7 @@ function openGuidedTutorial(){
  }
  next.addEventListener("click",()=>{
   const s=steps[step];
-  if(s.click&&target){message.textContent="Primeiro, toque no botão destacado na tela.";return;}
+  if(s.click&&target&&!target.disabled){message.textContent="Primeiro, toque no botão destacado na tela.";return;}
   if(step<steps.length-1){step++;render();}else cleanup();
  });
  close.addEventListener("click",cleanup);
