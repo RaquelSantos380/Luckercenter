@@ -96,8 +96,10 @@ function updateElveEntry(pet,nameInput,fields,suggestions,hint){
  if(!nameInput||!suggestions||!hint)return;
  const variationInput=fields.querySelector('[data-variation-id="'+pet.id+'"]'),priceInput=fields.querySelector('[data-price-id="'+pet.id+'"]');
  if(category!=="pets"){suggestions.hidden=true;hint.textContent="Elvebredd automático é aplicado somente a pets; esta categoria mantém preço manual.";return;}
- if(!elvebreddList.length){hint.textContent="Carregando valores atualizados do Elvebredd...";return;}
  const typed=nameInput.value.trim();
+ // Limpa imediatamente o preço anterior para nunca reaproveitar o valor do pet selecionado antes.
+ if(priceInput)priceInput.value="";
+ if(!elvebreddList.length){hint.textContent="Carregando valores atualizados do Elvebredd...";return;}
  const normalized=normElve(typed);
  const exact=normalized?elvebreddList.find(x=>normElve(x.name)===normalized):null;
  if(exact){
