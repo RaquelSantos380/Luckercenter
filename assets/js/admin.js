@@ -29,6 +29,36 @@ async function enterIfAdmin(user){
 }
 function node(tag,cls="",value=""){const n=document.createElement(tag);if(cls)n.className=cls;if(value)n.textContent=value;return n;}
 function brl(v){return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(Number(v||0));}
+const ELVEBREDD_API="https://elvebredd-value-api.vercel.app";
+const ELVEBREDD_BACKUP="https://raw.githubusercontent.com/Ricky-Koe-1776/elvebredd-value-api/main/data/values.json";
+let elvebreddCache=null;
+async function getElvebreddPets(){
+ if(!elvebreddCache)elvebreddCache=(async()=>{
+  try{const r=await fetch(ELVEBREDD_API+"/api/pets");if(!r.ok)throw new Error("API HTTP "+r.status);const d=await r.json();const list=Array.isArray(d)?d:d.items;if(!Array.isArray(list))throw new Error("Resposta inválida");return list;}
+  catch(apiError){const r=await fetch(ELVEBREDD_BACKUP,{cache:"no-store"});if(!r.ok)throw new Error("Elvebredd indisponível: "+apiError.message);const d=await r.json();if(!Array.isArray(d.items))throw new Error("Backup Elvebredd inválido");return d.items;}
+ })().catch(error=>{elvebreddCache=null;throw error;});
+ return elvebreddCache;
+}
+function normalizeElveName(v){return String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\\s+/g," ").trim();}
+function elveVariation(v){
+ const c=String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
+ let age="default",potion="nopotion";
+ if(/^(MFR|MR|MF|M)$/.test(c))age="mega";else if(/^(NFR|NR|NF|N)$/.test(c))age="neon";
+ if(c==="MFR"||c==="NFR"||c==="FR")potion="fly_ride";else if(c==="MR"||c==="NR"||c==="R")potion="ride";else if(c==="MF"||c==="NF"||c==="F")potion="fly";
+ if(!["MFR","MR","MF","M","NFR","NR","NF","N","FR","R","F"].includes(c)){
+  const fly=/FLY|VOADOR|VOADORA/.test(c),ride=/RIDE|MONTAVEL/.test(c);
+  potion=fly&&ride?"fly_ride":ride?"ride":fly?"fly":"nopotion";
+  if(/MEGA/.test(c))age="mega";else if(/NEON/.test(c))age="neon";
+ }
+ return {age,potion};
+}
+function calculateElvePrice(pet,variation){
+ const x=elveVariation(variation),values=pet?.values||{};
+ const rawValue=values?.[x.age]?.[x.potion]??(x.potion==="nopotion"?(values?.[x.age]?.base??pet?.value):null);
+ const raw=Number(rawValue);if(!Number.isFinite(raw)||raw<=0)return null;
+ const rate=raw<40?.60:raw<100?.45:raw<200?.35:raw<400?.30:raw<600?.25:raw<1000?.20:.15;
+ return {raw,rate,price:Math.round(raw*(1+rate)*100)/100};
+}
 async function loadSellerPresence(){
  const {data,error}=await supabase.from("shop_settings").select("seller_absent,seller_return_at,seller_in_game").eq("id",1).maybeSingle();
  if(error){status.textContent="Não foi possível carregar o horário de retorno: "+error.message;return;}
@@ -182,6 +212,28 @@ function openEditor(pet=null, initialFile=null){
  const variation=addField(details,"Variação (T aparece na categoria Outros)","variation",pet?.variation==="Normal"?"":(pet?.variation||""));variation.placeholder="Ex.: NFR, MFR, FR, T...";
  const price=addField(details,"Preço em reais (ex.: 38,99)","price",pet?String(pet.price).replace(".",","):"");
  const quantity=addField(details,"Quantidade em estoque","quantity",pet?String(pet.quantity):"1","number");
+ const priceHint=node("small","muted","Digite o nome do pet para calcular o preço pelo Elvebredd automaticamente.");
+ priceHint.style.gridColumn="1/-1";details.append(priceHint);
+ let priceRequest=0;
+ async function refreshElvePrice(){
+  const request=++priceRequest,nm=name.value.trim();
+  if(!nm){priceHint.textContent="Digite o nome do pet para calcular o preço pelo Elvebredd automaticamente.";return;}
+  priceHint.textContent="Consultando Elvebredd...";
+  try{
+   const list=await getElvebreddPets();if(request!==priceRequest)return;
+   const match=list.find(p=>normalizeElveName(p.name)===normalizeElveName(nm));
+   if(!match){price.value="";priceHint.textContent="Pet não encontrado pelo nome informado no Elvebredd. Confira a escrita.";return;}
+   const result=calculateElvePrice(match,variation.value);
+   if(!result){price.value="";priceHint.textContent="Pet encontrado, mas não há valor Elvebredd para essa variação.";return;}
+   price.value=result.price.toFixed(2).replace(".",",");
+   priceHint.textContent="✓ Elvebredd "+brl(result.raw)+" + "+Math.round(result.rate*100)+"% = "+brl(result.price);
+  }catch(error){priceHint.textContent="Não foi possível consultar o Elvebredd: "+error.message;}
+ }
+ name.addEventListener("input",refreshElvePrice);
+ name.addEventListener("change",refreshElvePrice);
+ variation.addEventListener("input",refreshElvePrice);
+ variation.addEventListener("change",refreshElvePrice);
+ if(pet){priceHint.textContent="Altere o nome ou a variação para recalcular automaticamente pelo Elvebredd."; }
  if(!pet)details.hidden=true;
  const cropButton=node("button","button-secondary","Cortar foto");cropButton.type="button";cropButton.disabled=true;editor.append(cropButton);
  const hint=node("p","muted",pet?"A foto atual será mantida se você não escolher outra.":"Primeiro selecione e recorte a foto. Depois preencha os dados do pet.");
