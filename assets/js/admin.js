@@ -39,9 +39,9 @@ async function getElvebreddPets(){
  })().catch(error=>{elvebreddCache=null;throw error;});
  return elvebreddCache;
 }
-function normalizeElveName(v){return String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\\s+/g," ").trim();}
+function normalizeElveName(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim();}
 function elveVariation(v){
- const c=String(v||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
+ const c=String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
  let age="default",potion="nopotion";
  if(/^(MFR|MR|MF|M)$/.test(c))age="mega";else if(/^(NFR|NR|NF|N)$/.test(c))age="neon";
  if(c==="MFR"||c==="NFR"||c==="FR")potion="fly_ride";else if(c==="MR"||c==="NR"||c==="R")potion="ride";else if(c==="MF"||c==="NF"||c==="F")potion="fly";
