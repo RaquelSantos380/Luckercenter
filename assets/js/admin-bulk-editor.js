@@ -93,30 +93,36 @@ function render(){
  for(const pet of rows){const row=el("label","bulk-row"),check=document.createElement("input");check.type="checkbox";check.checked=selected.has(pet.id);check.addEventListener("change",()=>{if(check.checked)selected.add(pet.id);else{selected.delete(pet.id);batchPending.delete(pet.id);}render();});const img=el("img","bulk-thumb");img.src=pet.image_url||"";img.alt="";img.loading="lazy";if(!pet.image_url)img.hidden=true;img.addEventListener("error",()=>img.hidden=true);const details=el("span","bulk-details");details.append(el("strong","",pet.name),el("small","",(pet.variation||"Normal")+" · "+money(pet.price)+" · Estoque "+pet.quantity));row.append(check,img,details);list.append(row);}
  editButton.disabled=selected.size===0;editButton.textContent=selected.size?"Editar "+selected.size+" selecionado(s)":"Editar selecionados";
 }
+function applyElveSelection(pet,nameInput,fields,suggestions,hint,match){
+ const variationInput=fields.querySelector('[data-variation-id="'+pet.id+'"]'),priceInput=fields.querySelector('[data-price-id="'+pet.id+'"]');
+ if(!match||!priceInput)return;
+ nameInput.value=match.name;
+ const raw=elveRaw(match,variationInput?.value),value=elvePrice(match,variationInput?.value);
+ suggestions.replaceChildren();suggestions.hidden=true;
+ if(value===null){priceInput.value="";hint.textContent="Pet localizado no Elvebredd, mas não há valor para esta variação.";return;}
+ priceInput.value=value.toFixed(2).replace(".",",");
+ hint.textContent="✓ Elvebredd: "+money(raw)+" · acréscimo "+Math.round(elveMarkup(raw)*100)+"% · novo preço Lucker: "+money(value);
+}
 function updateElveEntry(pet,nameInput,fields,suggestions,hint){
  if(!nameInput||!suggestions||!hint)return;
- const variationInput=fields.querySelector('[data-variation-id="'+pet.id+'"]'),priceInput=fields.querySelector('[data-price-id="'+pet.id+'"]');
+ const priceInput=fields.querySelector('[data-price-id="'+pet.id+'"]');
  if(category!=="pets"){suggestions.hidden=true;hint.textContent="Elvebredd automático é aplicado somente a pets; esta categoria mantém preço manual.";return;}
  const typed=nameInput.value.trim();
- // Limpa imediatamente o preço anterior para nunca reaproveitar o valor do pet selecionado antes.
  if(priceInput)priceInput.value="";
  if(!elvebreddList.length){hint.textContent="Carregando valores atualizados do Elvebredd...";return;}
  const normalized=normElve(typed);
  const exact=normalized?findElvePet(typed,elvebreddList):null;
- if(exact){
-  const raw=elveRaw(exact,variationInput?.value),value=elvePrice(exact,variationInput?.value);
-  suggestions.replaceChildren();suggestions.hidden=true;
-  if(value===null){priceInput.value="";hint.textContent="Pet localizado no Elvebredd, mas não há valor para esta variação.";return;}
-  priceInput.value=value.toFixed(2).replace(".",",");
-  hint.textContent="✓ Elvebredd: "+money(raw)+" · acréscimo "+Math.round(elveMarkup(raw)*100)+"% · novo preço Lucker: "+money(value);
-  return;
- }
- // Não manter o preço antigo enquanto o nome digitado ainda não foi reconhecido.
- if(priceInput)priceInput.value="";
+ if(exact){applyElveSelection(pet,nameInput,fields,suggestions,hint,exact);return;}
  const matches=elveMatches(typed,elvebreddList);suggestions.replaceChildren();
- matches.forEach(p=>{const b=btn(p.name+" · selecionar", "button-secondary",()=>{nameInput.value=p.name;updateElveEntry(p,nameInput,fields,suggestions,hint);});b.style.width="100%";suggestions.append(b);});
+ matches.forEach(match=>{
+  const b=btn(match.name+" · selecionar","button-secondary",()=>applyElveSelection(pet,nameInput,fields,suggestions,hint,match));
+  b.style.width="100%";
+  // Android/mobile: confirma a sugestão no primeiro toque, sem depender do segundo clique.
+  b.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")applyElveSelection(pet,nameInput,fields,suggestions,hint,match);});
+  suggestions.append(b);
+ });
  suggestions.hidden=!matches.length;
- hint.textContent=!normalized?"Digite o nome do pet para consultar o Elvebredd.":(matches.length?"Pet ainda não confirmado. Escolha o nome correto nas sugestões para atualizar o preço automaticamente.":"Pet não encontrado no Elvebredd. Confira a escrita do nome.");
+ hint.textContent=!normalized?"Digite o nome do pet para consultar o Elvebredd.":(matches.length?"Pet ainda não confirmado. Toque no nome correto para preencher o preço automaticamente.":"Pet não encontrado no Elvebredd. Confira a escrita do nome.");
 }
 function openEditor(){
  const chosen=records.filter(p=>selected.has(p.id));if(!chosen.length)return;
